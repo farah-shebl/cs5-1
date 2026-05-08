@@ -15,7 +15,7 @@ public class LoginDTO {
 
     @NotBlank
     @Size(max = 50)
-    private String role;
+    private String role = "USER";
 
 
     public String getEmail() {
@@ -38,7 +38,4 @@ public class LoginDTO {
         return role;
     }
 
-    public void setRole(String role) {
-        this.role = role.replaceAll(" ", "");
-    }
 }
