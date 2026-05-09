@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
+<head>
+    <title>My Profile — SecureMe</title>
+    <styles></styles>
+</head>
+<body>
+<main>
+
+    <!-- ================================================================
+         PROFILE PAGE
+         Dynamic: ${profileForm} → bound to ProfileDto
+                  ${currentUser} → User entity for display
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='My Profile',
+    subtitle='Manage your account details.',
+    icon='bi-person-circle')}"/>
+
+    <div class="container py-5">
+        <div class="row g-5 justify-content-center">
+
+            <!-- ── Profile sidebar ── -->
+            <div class="col-lg-3 text-center">
+                <div class="profile-avatar-lg mx-auto mb-3">
+                    <span th:text="${#strings.substring(currentUser.name, 0, 1).toUpperCase()}">U</span>
+                </div>
+                <h5 class="fw-bold mb-1" th:text="${currentUser.name}">User Name</h5>
+                <p class="text-muted small" th:text="${currentUser.email}">user@example.com</p>
+                <span class="badge"
+                      th:class="'badge ' + (${currentUser.role == 'ADMIN'} ? 'bg-warning' : 'bg-primary')"
+                      th:text="${currentUser.role}">USER</span>
+            </div>
+
+            <!-- ── Profile form ── -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <h6 class="fw-semibold mb-0">Account Information</h6>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+
+                            <div class="mb-3">
+                                <label for="profileName" class="form-label fw-medium">Full Name</label>
+                                <input type="text" id="profileName" th:field="*{name}"
+                                       class="form-control" placeholder="Your full name"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="profileEmail" class="form-label fw-medium">Email</label>
+                                <input type="email" id="profileEmail" th:field="*{email}"
+                                       class="form-control" placeholder="your@email.com"/>
+                            </div>
+
+                            <hr class="my-4"/>
+                            <h6 class="fw-semibold mb-3">Change Password</h6>
+
+                            <div class="mb-3">
+                                <label for="currentPwd" class="form-label fw-medium">Current Password</label>
+                                <input type="password" id="currentPwd" name="currentPassword"
+                                       class="form-control" placeholder="Enter current password"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="newPwd" class="form-label fw-medium">New Password</label>
+                                <input type="password" id="newPwd" name="newPassword"
+                                       class="form-control" placeholder="Enter new password"/>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="confirmNewPwd" class="form-label fw-medium">Confirm New Password</label>
+                                <input type="password" id="confirmNewPwd" name="confirmNewPassword"
+                                       class="form-control" placeholder="Repeat new password"/>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-2"></i>Save Changes
+                                </button>
+                                <a th:href="@{/dashboard}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Danger zone -->
+                <div class="card border-0 shadow-sm border-danger mt-4">
+                    <div class="card-header bg-transparent py-3 border-danger">
+                        <h6 class="fw-semibold text-danger mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Danger Zone
+                        </h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="small text-muted mb-3">
+                            Permanently delete your account and all associated data.
+                            This action cannot be undone.
+                        </p>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">
+                            <i class="bi bi-trash me-2"></i>Delete Account
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete account modal -->
+    <th:block th:replace="~{fragments/cards :: confirmDeleteModal}"/>
+
+</main>
+</body>
+</html>

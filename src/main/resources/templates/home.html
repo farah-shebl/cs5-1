@@ -1,10 +1,211 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{::scripts})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>SecureMe — Cybersecurity Awareness & Protection</title>
+    <styles>
+        <link rel="stylesheet" th:href="@{/css/home.css}"/>
+    </styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         HERO SECTION
+         Dynamic: ${currentUser} for personalized greeting if logged in
+         ================================================================ -->
+    <section class="hero-section text-center py-6">
+        <div class="container">
+
+            <div class="hero-badge mb-4">
+                <i class="bi bi-shield-check me-2"></i>
+                Cybersecurity Awareness Platform
+            </div>
+
+            <h1 class="hero-title display-4 fw-bold mb-4">
+                Stay Safe Online.<br/>
+                <span class="text-gradient">Understand Your Risks.</span>
+            </h1>
+
+            <p class="hero-subtitle lead text-muted mx-auto mb-5" style="max-width:600px;">
+                SecureMe gives everyday users practical cybersecurity tools
+                and awareness guides — no technical background required.
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                <a th:href="@{/tools}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-tools me-2"></i>Try the Tools
+                </a>
+                <a th:href="@{/awareness}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-book me-2"></i>Start Learning
+                </a>
+            </div>
+
+            <!-- Stat chips -->
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <div class="hero-stat-chip">
+                    <i class="bi bi-people-fill text-primary me-2"></i>
+                    <!-- Dynamic: th:text="${stats.userCount} + '+ Users'" -->
+                    <span>5,000+ Users</span>
+                </div>
+                <div class="hero-stat-chip">
+                    <i class="bi bi-wrench text-success me-2"></i>
+                    <span>4 Security Tools</span>
+                </div>
+                <div class="hero-stat-chip">
+                    <i class="bi bi-book-half text-warning me-2"></i>
+                    <span>6 Awareness Topics</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================================
+         TOOLS SHOWCASE SECTION
+         ================================================================ -->
+    <section class="section-tools py-6 bg-section">
+        <div class="container">
+
+            <div class="section-header text-center mb-5">
+                <span class="section-label">Interactive Tools</span>
+                <h2 class="h3 fw-bold">Test Your Security Right Now</h2>
+                <p class="text-muted">Practical tools you can use immediately — no signup required.</p>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Password Analyzer -->
+                <div class="col-md-6 col-lg-3">
+                    <th:block th:replace="~{fragments/cards :: toolCard(
+                    icon='bi-key-fill',
+                    iconClass='icon-warning',
+                    title='Password Analyzer',
+                    description='Test how strong your password really is. Get instant feedback and improvement tips.',
+                    href=@{/tools/password},
+                    btnLabel='Analyze Password')}"/>
+                </div>
+
+                <!-- Link Checker -->
+                <div class="col-md-6 col-lg-3">
+                    <th:block th:replace="~{fragments/cards :: toolCard(
+                    icon='bi-link-45deg',
+                    iconClass='icon-info',
+                    title='Link Checker',
+                    description='Paste a suspicious URL and find out if it is a phishing attempt before you click.',
+                    href=@{/tools/link},
+                    btnLabel='Check a Link')}"/>
+                </div>
+
+                <!-- Email Detector -->
+                <div class="col-md-6 col-lg-3">
+                    <th:block th:replace="~{fragments/cards :: toolCard(
+                    icon='bi-envelope-exclamation-fill',
+                    iconClass='icon-danger',
+                    title='Email Detector',
+                    description='Paste an email and detect scam language, urgency tactics, and social engineering.',
+                    href=@{/tools/email},
+                    btnLabel='Scan Email')}"/>
+                </div>
+
+                <!-- Breach Checker -->
+                <div class="col-md-6 col-lg-3">
+                    <th:block th:replace="~{fragments/cards :: toolCard(
+                    icon='bi-database-exclamation',
+                    iconClass='icon-secondary',
+                    title='Breach Checker',
+                    description='Check if your email or username has appeared in a known data breach.',
+                    href=@{/tools/breach},
+                    btnLabel='Check Breach')}"/>
+                </div>
+
+            </div><!-- /row -->
+        </div>
+    </section>
+
+    <!-- ================================================================
+         AWARENESS TOPICS SECTION
+         Dynamic: th:each="topic : ${featuredTopics}" — inject from model
+         ================================================================ -->
+    <section class="section-awareness py-6">
+        <div class="container">
+
+            <div class="section-header text-center mb-5">
+                <span class="section-label">Awareness Guides</span>
+                <h2 class="h3 fw-bold">Learn the Essentials</h2>
+                <p class="text-muted">Simple, practical guides on the most common cybersecurity threats.</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Repeated for each featured topic from model -->
+                <div class="col-md-4" th:each="topic : ${featuredTopics}">
+                    <th:block th:replace="~{fragments/cards :: awarenessTopicCard(topic=${topic})}"/>
+                </div>
+
+                <!-- Placeholder for when no topics are loaded yet -->
+                <div th:if="${#lists.isEmpty(featuredTopics)}" class="col-12 text-center text-muted py-5">
+                    <i class="bi bi-book fs-1 d-block mb-3"></i>
+                    <p>Awareness topics will appear here.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <a th:href="@{/awareness}" class="btn btn-outline-primary">
+                    <i class="bi bi-grid me-2"></i>View All Topics
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================================
+         PHILOSOPHY / HOW IT WORKS
+         ================================================================ -->
+    <section class="section-philosophy py-6 bg-section">
+        <div class="container">
+
+            <div class="section-header text-center mb-5">
+                <span class="section-label">Our Approach</span>
+                <h2 class="h3 fw-bold">Learn → Try → Understand → Improve</h2>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-3 text-center" th:each="step, idx : ${ {'Learn','Try','Understand','Improve'} }">
+                    <div class="philosophy-step">
+                        <div class="step-number" th:text="${idx.count}">1</div>
+                        <h5 class="fw-semibold mt-3" th:text="${step}">Step</h5>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================================
+         CROSS-PLATFORM BANNER (SecureHub CTA)
+         ================================================================ -->
+    <section class="section-cta py-6">
+        <div class="container">
+            <div class="cta-card text-center p-5 rounded-4">
+                <i class="bi bi-mortarboard-fill fs-1 text-info mb-3"></i>
+                <h3 class="fw-bold text-white mb-2">Want to Go Deeper?</h3>
+                <p class="text-white-50 mb-4">
+                    SecureMe covers awareness. <strong class="text-white">SecureHub</strong>
+                    takes you into structured cybersecurity education.
+                </p>
+                <a th:href="@{/go/securehub}" class="btn btn-info btn-lg" target="_blank">
+                    <i class="bi bi-arrow-right me-2"></i>Learn Cybersecurity on SecureHub
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+<th:block th:fragment="scripts"></th:block>
 </body>
 </html>
