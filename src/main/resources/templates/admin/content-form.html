@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: adminLayout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
+<head>
+    <!-- Dynamic title: Add vs Edit -->
+    <title th:text="${contentForm?.id != null ? 'Edit Content' : 'Add Content'} + ' — Admin'">Content Form — Admin</title>
+    <styles></styles>
+</head>
+<body>
+<main>
+
+    <!-- ================================================================
+         ADMIN: ADD / EDIT CONTENT
+         Dynamic: ${contentForm}    → Content entity (empty for add, populated for edit)
+                  ${isEdit}         → Boolean for page title / submit label
+                  th:action         → switches between /add and /edit/{id}
+         ================================================================ -->
+
+    <div class="admin-page-header mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/admin/content}">Content</a></li>
+                <li class="breadcrumb-item active"
+                    th:text="${isEdit ? 'Edit' : 'Add New'}">Add New</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold mb-1">
+            <i th:class="'bi me-2 text-warning ' + (${isEdit} ? 'bi-pencil-square' : 'bi-plus-circle')" ></i>
+            <span th:text="${isEdit ? 'Edit Content' : 'Add New Content'}">Content</span>
+        </h4>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- FORM: action switches between add and edit -->
+                    <form th:action="${isEdit} ? @{/admin/content/edit/{id}(id=${contentForm.id})} : @{/admin/content/add}"
+                          th:object="${contentForm}"
+                          method="post"
+                          class="needs-validation"
+                          novalidate>
+                        <input type="hidden" th:if="${isEdit}" th:field="*{id}"/>
+
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label for="contentTitle" class="form-label fw-medium">Title</label>
+                            <input type="text"
+                                   id="contentTitle"
+                                   th:field="*{title}"
+                                   th:class="${#fields.hasErrors('title')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="Article or topic title"
+                                   required/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}"
+                                 th:errors="*{title}">Title is required.</div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-4">
+                            <label for="contentCategory" class="form-label fw-medium">Category</label>
+                            <select id="contentCategory" th:field="*{category}"
+                                    th:class="${#fields.hasErrors('category')} ? 'form-select is-invalid' : 'form-select'"
+                                    required>
+                                <option value="">Select a category...</option>
+                                <option value="password-security">Password Security</option>
+                                <option value="phishing">Phishing Attacks</option>
+                                <option value="social-engineering">Social Engineering</option>
+                                <option value="safe-browsing">Safe Browsing</option>
+                                <option value="data-privacy">Data Privacy</option>
+                                <option value="account-security">Account Security</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
+                                 th:errors="*{category}">Category is required.</div>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="mb-4">
+                            <label for="contentBody" class="form-label fw-medium">Content Body</label>
+                            <textarea id="contentBody"
+                                      th:field="*{body}"
+                                      th:class="${#fields.hasErrors('body')} ? 'form-control is-invalid' : 'form-control'"
+                                      rows="14"
+                                      placeholder="Write the full article content (HTML supported)..."
+                                      required></textarea>
+                            <div class="form-text">HTML tags are supported for formatting.</div>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}"
+                                 th:errors="*{body}">Content body is required.</div>
+                        </div>
+
+                        <!-- Author -->
+                        <div class="mb-4">
+                            <label for="contentAuthor" class="form-label fw-medium">Author</label>
+                            <input type="text" id="contentAuthor"
+                                   th:field="*{author}"
+                                   class="form-control"
+                                   placeholder="Admin"/>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i th:class="'bi me-2 ' + (${isEdit} ? 'bi-save' : 'bi-plus-circle')"></i>
+                                <span th:text="${isEdit ? 'Save Changes' : 'Publish Article'}">Submit</span>
+                            </button>
+                            <a th:href="@{/admin/content}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar tips -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent py-3">
+                    <h6 class="fw-semibold mb-0">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>Content Tips
+                    </h6>
+                </div>
+                <div class="card-body p-4 small text-muted">
+                    <ul class="ps-3">
+                        <li class="mb-2">Use simple, non-technical language.</li>
+                        <li class="mb-2">Add real-life examples for clarity.</li>
+                        <li class="mb-2">Keep the title under 100 characters.</li>
+                        <li class="mb-2">Include "Do &amp; Don't" tips where possible.</li>
+                        <li>Link each article to a relevant tool.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>
