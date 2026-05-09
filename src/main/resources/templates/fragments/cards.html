@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================================================================
+     FRAGMENT: toolCard
+     Usage: th:replace="~{fragments/cards :: toolCard(...)}"
+     ================================================================ -->
+<div th:fragment="toolCard(icon, iconClass, title, description, href, btnLabel)"
+     class="card tool-card h-100 border-0 shadow-sm">
+    <div class="card-body d-flex flex-column p-4">
+        <div th:class="'tool-icon mb-3 ' + ${iconClass}">
+            <i th:class="'bi ' + ${icon} + ' fs-2'"></i>
+        </div>
+        <h5 class="card-title fw-semibold" th:text="${title}">Tool Name</h5>
+        <p class="card-text text-muted flex-grow-1 small" th:text="${description}">Tool description.</p>
+        <a th:href="${href}" class="btn btn-primary btn-sm mt-3 align-self-start">
+            <i class="bi bi-arrow-right me-1"></i>
+            <span th:text="${btnLabel}">Try Now</span>
+        </a>
+    </div>
+</div>
+
+<!-- ================================================================
+     FRAGMENT: awarenessTopicCard
+     Usage: th:each="topic : ${topics}"
+     ================================================================ -->
+<div th:fragment="awarenessTopicCard(topic)"
+     class="card topic-card h-100 border-0 shadow-sm overflow-hidden">
+    <div class="topic-card-header p-3"
+         th:style="'background: ' + ${topic.accentColor} + ';'">
+        <i th:class="'bi ' + ${topic.icon} + ' fs-3 text-white'"></i>
+    </div>
+    <div class="card-body p-4">
+        <h5 class="card-title fw-semibold" th:text="${topic.title}">Topic Title</h5>
+        <p class="card-text text-muted small mb-3" th:text="${topic.summary}">Brief topic summary.</p>
+        <div class="d-flex justify-content-between align-items-center">
+            <a th:href="@{/awareness/{id}(id=${topic.id})}" class="btn btn-sm btn-outline-primary">
+                Learn More
+            </a>
+            <a th:href="${topic.toolHref}" class="btn btn-sm btn-link text-muted p-0">
+                <i class="bi bi-wrench me-1"></i>Try Tool
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     FRAGMENT: resultBadge
+     Usage: th:replace="~{fragments/cards :: resultBadge(level=${result.level})}"
+     level: SAFE | LOW | MEDIUM | HIGH | CRITICAL
+     ================================================================ -->
+<span th:fragment="resultBadge(level)"
+      th:with="cls=${level == 'SAFE' ? 'bg-success' :
+                     level == 'LOW' ? 'bg-info' :
+                     level == 'MEDIUM' ? 'bg-warning text-dark' :
+                     level == 'HIGH' ? 'bg-danger' : 'bg-dark'}"
+      th:class="'badge fs-6 px-3 py-2 ' + ${cls}"
+      th:text="${level}">LEVEL</span>
+
+<!-- ================================================================
+     FRAGMENT: historyRow
+     Usage: th:each="entry : ${historyList}"
+     ================================================================ -->
+<tr th:fragment="historyRow(entry)">
+    <td>
+        <span class="badge bg-secondary" th:text="${entry.toolName}">Tool</span>
+    </td>
+    <td class="font-monospace small text-truncate" style="max-width:180px;"
+        th:text="${entry.inputData}">user@example.com</td>
+    <td>
+        <!-- Inline badge — level from result JSON -->
+        <span th:class="'badge ' +
+            (${entry.riskLevel == 'SAFE'} ? 'bg-success' :
+             ${entry.riskLevel == 'LOW'} ? 'bg-info' :
+             ${entry.riskLevel == 'MEDIUM'} ? 'bg-warning text-dark' : 'bg-danger')"
+              th:text="${entry.riskLevel}">SAFE</span>
+    </td>
+    <td class="text-muted small"
+        th:text="${#temporals.format(entry.createdAt, 'dd MMM yyyy, HH:mm')}">
+        01 Jan 2025, 14:00
+    </td>
+    <td>
+        <a th:href="@{/history/{id}(id=${entry.id})}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-eye"></i>
+        </a>
+    </td>
+</tr>
+
+<!-- ================================================================
+     FRAGMENT: confirmDeleteModal
+     Usage: include once per page that needs delete confirmation
+     Trigger via: data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                  data-item-id="123" data-item-name="My Content"
+     ================================================================ -->
+<div th:fragment="confirmDeleteModal" class="modal fade" id="confirmDeleteModal"
+     tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title text-danger" id="confirmDeleteLabel">
+                    <i class="bi bi-trash me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete
+                    <strong id="deleteItemName">this item</strong>?
+                    This action cannot be undone.
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     FRAGMENT: pageHeader
+     Usage: th:replace="~{fragments/cards :: pageHeader(title='Page', subtitle='Sub')}"
+     ================================================================ -->
+<div th:fragment="pageHeader(title, subtitle, icon)" class="page-header py-5">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <span class="page-header-icon" th:if="${icon != null}">
+                <i th:class="'bi ' + ${icon}"></i>
+            </span>
+            <div>
+                <h1 class="h2 fw-bold text-white mb-1" th:text="${title}">Page Title</h1>
+                <p class="text-white-50 mb-0" th:text="${subtitle}">Subtitle goes here.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
