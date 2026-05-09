@@ -2,7 +2,6 @@ package com.example.SecureMe.controller;
 
 import com.example.SecureMe.model.ToolResult;
 import com.example.SecureMe.model.User;
-import com.example.SecureMe.repository.ToolResultRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
