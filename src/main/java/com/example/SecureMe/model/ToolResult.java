@@ -14,7 +14,7 @@ public class ToolResult {
 
     @ManyToOne // Many results can belong to ONE user
     @JoinColumn(name = "user_id", nullable = false)
-    // Creates a foreign key column: user_id → users.id
+    // Creates a foreign key column: user_id → user.id
     private User user;
 
     @Column(nullable = false)

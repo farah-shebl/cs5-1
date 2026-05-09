@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageScripts=~{})}">
+<head>
+    <title>404 Not Found — SecureMe</title>
+</head>
+<body>
+<main>
+    <div class="container text-center py-6">
+        <div class="error-code text-primary fw-black mb-3" style="font-size:8rem; line-height:1;">404</div>
+        <h2 class="fw-bold mb-3">Page Not Found</h2>
+        <p class="text-muted mb-5 mx-auto" style="max-width:420px;">
+            The page you're looking for doesn't exist or has been moved.
+            Let's get you back on track.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a th:href="@{/}" class="btn btn-primary">
+                <i class="bi bi-house me-2"></i>Go Home
+            </a>
+            <a th:href="@{/awareness}" class="btn btn-outline-secondary">
+                <i class="bi bi-book me-2"></i>Browse Awareness
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

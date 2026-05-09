@@ -1,10 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+title=~{::title},
+content=~{::main},
+pageStyles=~{::styles},
+pageStyles=~{::styles},
+          pageScripts=~{::scripts})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Awareness — SecureMe</title>
+    <styles></styles>
+
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         AWARENESS INDEX
+         Dynamic: ${topics} → List<Content> from ContentService
+                  ${categories} → List<String> distinct categories
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='Cybersecurity Awareness',
+    subtitle='Simple, practical guides to protect yourself online.',
+    icon='bi-book-open')}"/>
+
+    <div class="container py-5">
+
+        <!-- Category filter pills -->
+        <div class="d-flex flex-wrap gap-2 mb-5">
+            <a th:href="@{/awareness}" class="btn btn-sm btn-primary">All Topics</a>
+            <a class="btn btn-sm btn-outline-secondary"
+               th:each="cat : ${categories}"
+               th:href="@{/awareness(category=${cat})}"
+               th:text="${cat}">Category</a>
+        </div>
+
+        <!-- Topic cards grid -->
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="topic : ${topics}">
+                <th:block th:replace="~{fragments/cards :: awarenessTopicCard(topic=${topic})}"/>
+            </div>
+
+            <!-- Empty state -->
+            <div th:if="${#lists.isEmpty(topics)}" class="col-12 text-center py-6">
+                <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+                <p class="text-muted">No topics found. Check back soon.</p>
+            </div>
+        </div>
+
+        <!-- Cross-link to SecureHub -->
+        <div class="alert alert-info d-flex align-items-center gap-3 mt-6 border-0" role="alert">
+            <i class="bi bi-mortarboard-fill fs-4 flex-shrink-0"></i>
+            <div>
+                <strong>Want structured learning?</strong>
+                SecureHub offers full cybersecurity courses beyond awareness basics.
+                <a th:href="@{/go/securehub}" class="alert-link ms-1" target="_blank">
+                    Explore SecureHub <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
 </body>
 </html>

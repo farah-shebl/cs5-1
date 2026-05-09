@@ -1,10 +1,153 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: adminLayout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Admin Dashboard — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         ADMIN DASHBOARD
+         Dynamic: ${stats.userCount}       → total registered users
+                  ${stats.toolRunsToday}   → tool runs today
+                  ${stats.contentCount}    → total content items
+                  ${recentUsers}           → List<User> last 5 registered
+                  ${recentToolRuns}        → List<ToolResult> last 5
+         ================================================================ -->
+
+    <div class="admin-page-header mb-4">
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-speedometer2 me-2 text-warning"></i>Dashboard
+        </h4>
+        <p class="text-muted small mb-0">Platform overview and recent activity.</p>
+    </div>
+
+    <!-- ── Stats cards ── -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-6">
+            <div class="admin-stat-card p-4 rounded-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="admin-stat-icon text-primary"><i class="bi bi-people-fill"></i></div>
+                    <span class="badge bg-primary-subtle text-primary small">Users</span>
+                </div>
+                <div class="fw-bold fs-3" th:text="${stats?.userCount ?: '0'}">1,240</div>
+                <div class="text-muted small">Registered Users</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="admin-stat-card p-4 rounded-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="admin-stat-icon text-success"><i class="bi bi-activity"></i></div>
+                    <span class="badge bg-success-subtle text-success small">Today</span>
+                </div>
+                <div class="fw-bold fs-3" th:text="${stats?.toolRunsToday ?: '0'}">87</div>
+                <div class="text-muted small">Tool Runs Today</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="admin-stat-card p-4 rounded-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="admin-stat-icon text-warning"><i class="bi bi-file-earmark-text-fill"></i></div>
+                    <span class="badge bg-warning-subtle text-warning small">Content</span>
+                </div>
+                <div class="fw-bold fs-3" th:text="${stats?.contentCount ?: '0'}">24</div>
+                <div class="text-muted small">Content Items</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="admin-stat-card p-4 rounded-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="admin-stat-icon text-danger"><i class="bi bi-shield-exclamation"></i></div>
+                    <span class="badge bg-danger-subtle text-danger small">Alerts</span>
+                </div>
+                <div class="fw-bold fs-3" th:text="${stats?.highRiskCount ?: '0'}">5</div>
+                <div class="text-muted small">High-Risk Results Today</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Recent activity tables ── -->
+    <div class="row g-4">
+
+        <!-- Recent tool runs -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between py-3">
+                    <h6 class="fw-semibold mb-0">Recent Tool Runs</h6>
+                    <a th:href="@{/admin/analytics}" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">User</th>
+                            <th>Tool</th>
+                            <th>Result</th>
+                            <th class="pe-4">Time</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="run : ${recentToolRuns}">
+                            <td class="ps-4">
+                                <span th:text="${run.user?.name ?: 'Anonymous'}">User</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${run.toolName}">tool</span>
+                            </td>
+                            <td>
+                                <span th:class="'badge ' +
+                                    (${run.riskLevel == 'SAFE'} ? 'bg-success' :
+                                     ${run.riskLevel == 'LOW'} ? 'bg-info' :
+                                     ${run.riskLevel == 'MEDIUM'} ? 'bg-warning text-dark' : 'bg-danger')"
+                                      th:text="${run.riskLevel}">SAFE</span>
+                            </td>
+                            <td class="pe-4 text-muted"
+                                th:text="${#temporals.format(run.createdAt, 'HH:mm')}">12:30</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentToolRuns)}">
+                            <td colspan="4" class="text-center text-muted py-4">No runs today.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent users -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between py-3">
+                    <h6 class="fw-semibold mb-0">Recent Users</h6>
+                    <a th:href="@{/admin/users}" class="btn btn-sm btn-outline-secondary">Manage</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:each="user : ${recentUsers}"
+                         class="list-group-item py-3 d-flex align-items-center gap-3">
+                        <div class="user-avatar-sm flex-shrink-0"
+                             th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}">U</div>
+                        <div class="flex-grow-1 min-width-0">
+                            <div class="fw-medium small" th:text="${user.name}">Name</div>
+                            <div class="text-muted" style="font-size:.75rem;" th:text="${user.email}">email</div>
+                        </div>
+                        <span class="badge"
+                              th:class="'badge ' + (${user.role == 'ADMIN'} ? 'bg-warning' : 'bg-secondary')"
+                              th:text="${user.role}">USER</span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentUsers)}" class="list-group-item text-center text-muted py-4">
+                        No users yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
 </body>
 </html>

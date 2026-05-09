@@ -1,10 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
+
+<!-- ================================================================
+     FRAGMENT: footer
+     Used by: layouts/main.html
+     ================================================================ -->
+<footer th:fragment="footer" class="secure-footer mt-auto">
+    <div class="container py-5">
+        <div class="row g-4">
+
+            <!-- ── Brand Column ── -->
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="brand-icon-sm"><i class="bi bi-shield-lock-fill"></i></span>
+                    <span class="h5 mb-0 text-white">Secure<strong>Me</strong></span>
+                </div>
+                <p class="text-muted small mb-3">
+                    A cybersecurity awareness platform designed to help everyday users
+                    stay safe online through practical tools and guided learning.
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="#" class="footer-social" aria-label="Twitter/X">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                    <a href="#" class="footer-social" aria-label="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                    <a href="#" class="footer-social" aria-label="GitHub">
+                        <i class="bi bi-github"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ── Quick Links ── -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Platform</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li><a th:href="@{/awareness}">Awareness</a></li>
+                    <li><a th:href="@{/tools}">Tools</a></li>
+                    <li><a th:href="@{/about}">About</a></li>
+                </ul>
+            </div>
+
+            <!-- ── Tools Links ── -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Tools</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a th:href="@{/tools/password}">Password Analyzer</a></li>
+                    <li><a th:href="@{/tools/link}">Link Checker</a></li>
+                    <li><a th:href="@{/tools/email}">Email Detector</a></li>
+                    <li><a th:href="@{/tools/breach}">Breach Checker</a></li>
+                </ul>
+            </div>
+
+            <!-- ── Ecosystem ── -->
+            <div class="col-lg-4 col-md-6">
+                <h6 class="footer-heading">Cybersecurity Ecosystem</h6>
+                <div class="footer-ecosystem-card p-3 rounded-3 mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-shield-fill-check text-success"></i>
+                        <strong class="text-white small">SecureMe</strong>
+                        <span class="badge bg-success ms-auto">You are here</span>
+                    </div>
+                    <p class="text-muted small mb-0">Awareness &amp; protection for everyday users.</p>
+                </div>
+                <div class="footer-ecosystem-card p-3 rounded-3">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-mortarboard-fill text-info"></i>
+                        <strong class="text-white small">SecureHub</strong>
+                    </div>
+                    <p class="text-muted small mb-2">Structured cybersecurity learning &amp; education.</p>
+                    <a th:href="@{/go/securehub}" class="btn btn-outline-info btn-sm w-100" target="_blank">
+                        <i class="bi bi-arrow-right me-1"></i>Start Learning
+                    </a>
+                </div>
+            </div>
+
+        </div><!-- /row -->
+
+        <hr class="footer-divider mt-5 mb-4"/>
+
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="text-muted small mb-0">
+                    &copy; <span th:text="${#dates.year(#dates.createNow())}">2025</span>
+                    SecureMe. Built for cybersecurity awareness.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                <a th:href="@{/pages/privacy}" class="text-muted small me-3">Privacy Policy</a>
+                <a th:href="@{/pages/terms}" class="text-muted small me-3">Terms of Use</a>
+                <a th:href="@{/pages/contact}" class="text-muted small">Contact</a>
+            </div>
+        </div>
+
+    </div><!-- /container -->
+</footer>
 
 </body>
 </html>
