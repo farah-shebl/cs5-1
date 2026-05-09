@@ -1,10 +1,106 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
+
+
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>My History — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         USER HISTORY PAGE
+         Dynamic: ${historyList}  → Page<ToolResult> (paginated)
+                  ${currentPage}  → int current page number
+                  ${totalPages}   → int for pagination
+                  ${filterTool}   → String selected filter (may be null)
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='My Tool History',
+    subtitle='All your past security tool results in one place.',
+    icon='bi-clock-history')}"/>
+
+    <div class="container py-5">
+
+        <!-- Filter bar -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <span class="small text-muted me-2">Filter by tool:</span>
+            <a th:href="@{/history}"
+               th:class="'btn btn-sm ' + (${filterTool == null} ? 'btn-primary' : 'btn-outline-secondary')">
+                All
+            </a>
+            <a th:each="tool : ${ {'password','link','email','breach'} }"
+               th:href="@{/history(tool=${tool})}"
+               th:class="'btn btn-sm ' + (${filterTool == tool} ? 'btn-primary' : 'btn-outline-secondary')"
+               th:text="${#strings.capitalize(tool)}">Tool</a>
+        </div>
+
+        <!-- History table -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Tool</th>
+                            <th>Input</th>
+                            <th>Result</th>
+                            <th>Date</th>
+                            <th class="pe-4">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Dynamic rows from historyList -->
+                        <tr th:each="entry : ${historyList}">
+                            <th:block th:replace="~{fragments/cards :: historyRow(entry=${entry})}"/>
+                        </tr>
+
+                        <!-- Empty state row -->
+                        <tr th:if="${#lists.isEmpty(historyList)}">
+                            <td colspan="5" class="text-center py-6 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No history yet.
+                                <a th:href="@{/tools}">Run a tool</a> to start building your history.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="card-footer bg-transparent py-3" th:if="${totalPages > 1}">
+                <nav aria-label="History pagination">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        <li th:class="'page-item ' + (${currentPage == 0} ? 'disabled' : '')">
+                            <a class="page-link" th:href="@{/history(page=${currentPage - 1}, tool=${filterTool})}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:class="'page-item ' + (${i == currentPage} ? 'active' : '')">
+                            <a class="page-link" th:href="@{/history(page=${i}, tool=${filterTool})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                        <li th:class="'page-item ' + (${currentPage == totalPages - 1} ? 'disabled' : '')">
+                            <a class="page-link" th:href="@{/history(page=${currentPage + 1}, tool=${filterTool})}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+        </div><!-- /card -->
+    </div>
+</main>
 </body>
 </html>
