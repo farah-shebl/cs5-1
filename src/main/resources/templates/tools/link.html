@@ -1,10 +1,149 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageStyles=~{::styles},
+          pageScripts=~{::scripts})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Link Checker — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         TOOL: PHISHING LINK CHECKER
+         Dynamic: ${result}             → ToolResult (null on GET)
+                  ${result.level}       → SAFE | SUSPICIOUS | DANGEROUS
+                  ${result.explanation} → String from Python
+                  ${result.flags}       → List<String> detected issues
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='Phishing Link Checker',
+    subtitle='Check if a URL is safe before you click.',
+    icon='bi-link-45deg')}"/>
+
+    <div class="container py-5">
+        <div class="row justify-content-center g-5">
+
+            <!-- ── Form ── -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-lg-5">
+
+                        <h5 class="fw-semibold mb-1">Enter a URL to Analyze</h5>
+                        <p class="text-muted small mb-4">
+                            Paste any link — we'll check for phishing patterns, insecure protocols, and suspicious domains.
+                        </p>
+
+                        <form th:action="@{/tools/link}" method="post">
+
+                            <div class="mb-4">
+                                <label for="urlInput" class="form-label fw-medium">URL / Link</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                                    <input type="url"
+                                           id="urlInput"
+                                           name="url"
+                                           class="form-control font-monospace"
+                                           placeholder="https://example.com/verify-account"
+                                           th:value="${submittedUrl}"
+                                           required/>
+                                </div>
+                                <div class="form-text">Supports http://, https://, and bare domains.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-info w-100 py-2 fw-medium text-white">
+                                <i class="bi bi-search me-2"></i>Check This Link
+                            </button>
+                        </form>
+
+                        <!-- Quick examples -->
+                        <div class="mt-4">
+                            <p class="small text-muted mb-2">Try an example:</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-outline-secondary btn-sm example-url"
+                                        data-url="http://paypa1-login.tk/verify">Phishing example</button>
+                                <button class="btn btn-outline-secondary btn-sm example-url"
+                                        data-url="https://google.com">Safe example</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <small class="text-muted">
+                        Learn about <a th:href="@{/awareness/phishing}">Phishing Attacks</a>
+                        and <a th:href="@{/awareness/safe-browsing}">Safe Browsing</a>
+                    </small>
+                </div>
+            </div>
+
+            <!-- ── Result ── -->
+            <div class="col-lg-6" th:if="${result}">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="fw-semibold mb-0">
+                            <i class="bi bi-shield-check me-2 text-info"></i>Link Analysis Result
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <!-- URL being checked -->
+                        <div class="analyzed-url mb-4 p-3 rounded-2 bg-light">
+                            <small class="text-muted d-block mb-1">Analyzed URL</small>
+                            <span class="font-monospace small text-break" th:text="${result.inputData}">https://example.com</span>
+                        </div>
+
+                        <!-- Verdict -->
+                        <div class="text-center mb-4">
+                            <th:block th:replace="~{fragments/cards :: resultBadge(level=${result.level})}"/>
+
+                            <div th:if="${result.level == 'SAFE'}" class="mt-3">
+                                <i class="bi bi-shield-fill-check text-success" style="font-size:3rem;"></i>
+                                <p class="text-success fw-medium mt-2">This link appears safe.</p>
+                            </div>
+                            <div th:if="${result.level != 'SAFE'}" class="mt-3">
+                                <i class="bi bi-shield-fill-exclamation text-danger" style="font-size:3rem;"></i>
+                                <p class="text-danger fw-medium mt-2">Proceed with extreme caution.</p>
+                            </div>
+                        </div>
+
+                        <!-- Explanation -->
+                        <p class="small text-muted mb-4" th:text="${result.explanation}">
+                            Explanation of the result will appear here.
+                        </p>
+
+                        <!-- Detected flags -->
+                        <div th:if="${not #lists.isEmpty(result.flags)}">
+                            <h6 class="fw-semibold mb-3">
+                                <i class="bi bi-flag text-danger me-2"></i>Detected Issues
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="d-flex align-items-start gap-2 mb-2"
+                                    th:each="flag : ${result.flags}">
+                                    <i class="bi bi-exclamation-circle-fill text-danger mt-1 flex-shrink-0"></i>
+                                    <span class="small" th:text="${flag}">Flag description</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <a th:href="@{/tools/link}" class="btn btn-outline-secondary btn-sm mt-2">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Check Another
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+<scripts>
+    <script th:src="@{/js/tools/link.js}"></script>
+</scripts>
 </body>
 </html>
