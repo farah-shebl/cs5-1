@@ -1,0 +1,342 @@
+/* ============================================================
+   SECUREME — ADMIN PANEL STYLES
+   Used by: layouts/admin.html
+   ============================================================ */
+
+/* ── Admin Body ── */
+.admin-body {
+  background: var(--bg-primary);
+  overflow-x: hidden;
+}
+
+/* ── Admin Topbar ── */
+.admin-topbar {
+  height: 60px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  position: fixed;
+  top: 0;
+  left: 250px; /* sidebar width */
+  right: 0;
+  z-index: 200;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: left 0.3s ease;
+}
+
+/* When sidebar is collapsed, topbar spans full width */
+.sidebar-collapsed .admin-topbar {
+  left: 0;
+}
+
+/* ── Admin Wrapper (sidebar + main) ── */
+.admin-wrapper {
+  display: flex;
+  min-height: 100vh;
+  padding-top: 60px; /* space for fixed topbar */
+}
+
+/* ── Admin Sidebar ── */
+.admin-sidebar {
+  width: 250px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  height: calc(100vh - 60px);
+  position: fixed;
+  left: 0;
+  top: 60px;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease, width 0.3s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.admin-sidebar.collapsed {
+  transform: translateX(-250px);
+}
+
+/* Sidebar header */
+.sidebar-header {
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(135deg, rgba(111, 66, 193, 0.12), transparent);
+  padding: 1rem 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Sidebar section labels */
+.sidebar-section-label {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 1rem 1.25rem 0.4rem;
+}
+
+/* Sidebar nav links */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  padding: 0.6rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  border-radius: 0;
+  border-right: 2px solid transparent;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(111, 66, 193, 0.15);
+  color: var(--neon-purple);
+  padding-left: 1.5rem;
+}
+
+.sidebar-link.active {
+  border-right-color: var(--neon-purple);
+}
+
+.sidebar-link i {
+  font-size: 1rem;
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+
+/* Sidebar nav list */
+.sidebar-nav ul { margin: 0; padding: 0; }
+.sidebar-nav li { list-style: none; }
+
+/* ── Admin Main Content Area ── */
+.admin-main {
+  flex: 1;
+  margin-left: 250px; /* sidebar width */
+  padding: 2rem;
+  min-height: calc(100vh - 60px);
+  transition: margin-left 0.3s ease;
+}
+
+/* When sidebar collapsed */
+.admin-sidebar.collapsed ~ .admin-wrapper .admin-main,
+body.sidebar-collapsed .admin-main {
+  margin-left: 0;
+}
+
+/* ── Admin Page Header ── */
+.admin-page-header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+.admin-page-header h4 {
+  color: var(--text-primary);
+}
+
+/* ── Admin Stat Cards ── */
+.admin-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  transition: all 0.25s ease;
+}
+
+.admin-stat-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 0 20px rgba(111, 66, 193, 0.15);
+  transform: translateY(-2px);
+}
+
+.admin-stat-icon {
+  font-size: 1.5rem;
+}
+
+/* Primary-subtle badge variant (not in Bootstrap 5 dark) */
+.bg-primary-subtle  { background: rgba(111, 66, 193, 0.15) !important; }
+.text-primary       { color: var(--neon-purple) !important; }
+
+/* ── User Avatar Small (admin tables) ── */
+.user-avatar-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, var(--color-primary), var(--neon-cyan));
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+/* ── Profile Avatar Large ── */
+.profile-avatar-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--color-primary), var(--neon-cyan));
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 0 30px rgba(111, 66, 193, 0.4);
+}
+
+/* ── Dashboard stat cards (user dashboard Udashboard.html) ── */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 0 20px rgba(111, 66, 193, 0.12);
+  transform: translateY(-3px);
+}
+
+.stat-icon { font-size: 1.75rem; }
+.stat-value { color: var(--text-primary); font-family: var(--font-display); }
+.stat-label { color: var(--text-muted); }
+
+/* ── Dashboard header section ── */
+.dashboard-header {
+  background:
+    linear-gradient(135deg, rgba(111, 66, 193, 0.15) 0%, rgba(0, 212, 255, 0.05) 100%),
+    var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* ── Activity items (dashboard recent activity) ── */
+.activity-item {
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.15s ease;
+}
+
+.activity-item:last-child { border-bottom: none; }
+
+.activity-item:hover {
+  background: rgba(111, 66, 193, 0.06);
+}
+
+.activity-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+}
+
+/* ── Topic page styles ── */
+.topic-body.prose {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  font-size: 1rem;
+}
+
+.topic-body.prose h2,
+.topic-body.prose h3,
+.topic-body.prose h4 {
+  color: var(--text-primary);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.topic-body.prose p { margin-bottom: 1rem; }
+.topic-body.prose ul, .topic-body.prose ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.topic-body.prose li { margin-bottom: 0.4rem; }
+
+.topic-body.prose strong { color: var(--text-primary); }
+
+.topic-body.prose code {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--neon-cyan);
+}
+
+/* Related tool CTA box */
+.related-tool-cta {
+  background:
+    linear-gradient(135deg, rgba(111, 66, 193, 0.12), rgba(0, 212, 255, 0.05)),
+    var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+/* Do/Don't cards */
+.do-card {
+  background: rgba(32, 201, 151, 0.08);
+  border: 1px solid rgba(32, 201, 151, 0.25);
+}
+
+.dont-card {
+  background: rgba(220, 53, 69, 0.08);
+  border: 1px solid rgba(220, 53, 69, 0.25);
+}
+
+/* Breadcrumb styling */
+.breadcrumb { background: transparent; }
+.breadcrumb-item a { color: var(--neon-purple); }
+.breadcrumb-item.active { color: var(--text-muted); }
+.breadcrumb-item + .breadcrumb-item::before { color: var(--text-muted); }
+
+/* List group for topics sidebar */
+.list-group-item {
+  background: transparent !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary);
+}
+
+.list-group-item-action:hover {
+  background: rgba(111, 66, 193, 0.1) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Sidebar Toggle JS Helper ── */
+#adminSidebar.collapsed + * .admin-main,
+body:has(#adminSidebar.collapsed) .admin-main {
+  margin-left: 0;
+}
+
+/* ── Responsive admin layout ── */
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    transform: translateX(-250px);
+    top: 60px;
+    height: calc(100vh - 60px);
+    z-index: 300;
+  }
+
+  .admin-sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 30px rgba(0,0,0,0.5);
+  }
+
+  .admin-main {
+    margin-left: 0;
+    padding: 1.25rem;
+  }
+
+  .admin-topbar {
+    left: 0;
+  }
+}
