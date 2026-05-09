@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================================================================
+     FRAGMENT: globalAlerts
+     Used by: all layouts
+     Dynamic data injected by controllers via RedirectAttributes:
+       - successMessage  → green success toast
+       - errorMessage    → red error alert
+       - warningMessage  → yellow warning
+       - infoMessage     → blue info
+     ================================================================ -->
+<div th:fragment="globalAlerts" class="alerts-container">
+
+    <!-- Success -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible alert-floating fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}">Operation successful.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Error -->
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible alert-floating fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}">An error occurred.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Warning -->
+    <div th:if="${warningMessage}" class="alert alert-warning alert-dismissible alert-floating fade show" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        <span th:text="${warningMessage}">Warning.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Info -->
+    <div th:if="${infoMessage}" class="alert alert-info alert-dismissible alert-floating fade show" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <span th:text="${infoMessage}">Note.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+</div>
+
+<!-- ================================================================
+     FRAGMENT: inlineAlert (used inside forms or tool result areas)
+     Usage: <div th:replace="~{fragments/alerts :: inlineAlert(type='danger', message='Invalid input')}"/>
+     ================================================================ -->
+<div th:fragment="inlineAlert(type, icon, message)"
+     th:class="'alert alert-' + ${type} + ' d-flex align-items-center gap-2 mt-3'" role="alert">
+    <i th:class="'bi ' + ${icon} + ' flex-shrink-0'"></i>
+    <span th:text="${message}">Message here.</span>
+</div>
+
+</body>
+</html>

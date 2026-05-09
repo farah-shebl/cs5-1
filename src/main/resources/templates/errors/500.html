@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageScripts=~{})}">
+<head>
+    <title>500 Server Error — SecureMe</title>
+</head>
+<body>
+<main>
+    <div class="container text-center py-6">
+        <div class="error-code text-danger fw-black mb-3" style="font-size:8rem; line-height:1;">500</div>
+        <h2 class="fw-bold mb-3">Something Went Wrong</h2>
+        <p class="text-muted mb-5 mx-auto" style="max-width:420px;">
+            An unexpected error occurred on our server. Our team has been notified.
+            Please try again in a moment.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a th:href="@{/}" class="btn btn-primary">
+                <i class="bi bi-house me-2"></i>Go Home
+            </a>
+            <button onclick="window.history.back()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Go Back
+            </button>
+        </div>
+    </div>
+</main>
+</body>
+</html>
