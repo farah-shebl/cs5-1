@@ -1,10 +1,167 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/auth :: authLayout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Register — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         REGISTER PAGE
+         Dynamic: ${registerForm} → bound to RegisterDto in controller
+                  ${errors} → BindingResult field errors
+         ================================================================ -->
+    <div class="auth-container">
+
+        <!-- Left brand panel -->
+        <div class="auth-brand-panel d-none d-lg-flex">
+            <div class="auth-brand-content">
+                <div class="auth-brand-logo mb-4">
+                    <i class="bi bi-shield-lock-fill fs-1"></i>
+                    <span class="h3 ms-2 fw-bold">Secure<strong>Me</strong></span>
+                </div>
+                <h2 class="text-white fw-bold mb-3">Join SecureMe</h2>
+                <p class="text-white-50">
+                    Create a free account to save your tool results, track your progress,
+                    and access your personal security history.
+                </p>
+                <div class="auth-guarantee mt-5">
+                    <i class="bi bi-lock-fill text-success me-2"></i>
+                    <span class="text-white-75">Your data is encrypted and never sold.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form panel -->
+        <div class="auth-form-panel">
+            <div class="auth-form-box">
+
+                <div class="text-center mb-4 d-lg-none">
+                    <i class="bi bi-shield-lock-fill text-primary fs-2 me-2"></i>
+                    <span class="h4 fw-bold">Secure<strong>Me</strong></span>
+                </div>
+
+                <h4 class="fw-bold mb-1">Create Account</h4>
+                <p class="text-muted small mb-4">Fill in the details below to get started</p>
+
+                <!-- REGISTER FORM
+                     th:object binds to RegisterDto (DTO from model)
+                     th:field binds to each DTO field
+                     th:errors shows validation messages per field
+                -->
+                <form th:action="@{/register}" th:object="${registerForm}" method="post" class="needs-validation" novalidate>
+
+                    <!-- Full name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-medium">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text"
+                                   id="name"
+                                   th:field="*{name}"
+                                   th:class="${#fields.hasErrors('name')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="John Doe"
+                                   autocomplete="name"
+                                   required/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}">Name error</div>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-medium">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email"
+                                   id="email"
+                                   th:field="*{email}"
+                                   th:class="${#fields.hasErrors('email')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="you@example.com"
+                                   autocomplete="email"
+                                   required/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}">Email error</div>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="regPassword" class="form-label fw-medium">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password"
+                                   id="regPassword"
+                                   th:field="*{password}"
+                                   th:class="${#fields.hasErrors('password')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="Min 8 characters"
+                                   autocomplete="new-password"
+                                   required/>
+                            <button class="btn btn-outline-secondary" type="button" id="toggleRegPassword" aria-label="Toggle password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
+                                 th:errors="*{password}">Password error</div>
+                        </div>
+                        <!-- Strength bar — populated by JS -->
+                        <div class="password-strength-bar mt-2">
+                            <div id="strengthBar" class="strength-fill"></div>
+                        </div>
+                        <small id="strengthLabel" class="text-muted"></small>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-4">
+                        <label for="confirmPassword" class="form-label fw-medium">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password"
+                                   id="confirmPassword"
+                                   th:field="*{confirmPassword}"
+                                   th:class="${#fields.hasErrors('confirmPassword')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="Repeat your password"
+                                   autocomplete="new-password"
+                                   required/>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
+                                 th:errors="*{confirmPassword}">Confirm password error</div>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="terms" required/>
+                        <label class="form-check-label small" for="terms">
+                            I agree to the
+                            <a th:href="@{/pages/terms}" target="_blank">Terms of Use</a>
+                            and
+                            <a th:href="@{/pages/privacy}" target="_blank">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">
+                        <i class="bi bi-person-plus me-2"></i>Create Account
+                    </button>
+                </form>
+
+                <hr class="my-4"/>
+
+                <p class="text-center text-muted small mb-0">
+                    Already have an account?
+                    <a th:href="@{/login}" class="fw-medium">Sign in</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/auth.js}"></script>
+</main>
 </body>
 </html>

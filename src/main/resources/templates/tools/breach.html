@@ -1,10 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Breach Checker — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         TOOL: DATA BREACH CHECKER
+         Dynamic: ${result}              → ToolResult
+                  ${result.level}        → SAFE | HIGH
+                  ${result.breachCount}  → int — number of breaches found
+                  ${result.actions}      → List<String> recommended actions
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='Data Breach Checker',
+    subtitle='Find out if your email has appeared in a known data breach.',
+    icon='bi-database-exclamation')}"/>
+
+    <div class="container py-5">
+        <div class="row justify-content-center g-5">
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-lg-5">
+                        <h5 class="fw-semibold mb-1">Check Your Email</h5>
+                        <p class="text-muted small mb-4">
+                            Enter an email or username to check against known data breaches.
+                            We do not store any submitted information.
+                        </p>
+
+                        <form th:action="@{/tools/breach}" method="post">
+
+                            <div class="mb-4">
+                                <label for="breachInput" class="form-label fw-medium">Email or Username</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text"><i class="bi bi-database-exclamation"></i></span>
+                                    <input type="text"
+                                           id="breachInput"
+                                           name="identifier"
+                                           class="form-control"
+                                           placeholder="you@example.com or username"
+                                           th:value="${submittedIdentifier}"
+                                           required/>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary w-100 py-2 fw-medium">
+                                <i class="bi bi-search me-2"></i>Check for Breaches
+                            </button>
+                        </form>
+
+                        <div class="mt-4 p-3 bg-light rounded-2">
+                            <small class="text-muted">
+                                <i class="bi bi-lock-fill me-2 text-success"></i>
+                                Your data is transmitted securely and never logged or retained.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <small class="text-muted">
+                        Learn about <a th:href="@{/awareness/data-privacy}">Data Privacy</a>
+                        and <a th:href="@{/awareness/account-security}">Account Security</a>
+                    </small>
+                </div>
+            </div>
+
+            <!-- ── Result ── -->
+            <div class="col-lg-6" th:if="${result}">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="fw-semibold mb-0">
+                            <i class="bi bi-database me-2 text-secondary"></i>Breach Check Result
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <!-- Safe result -->
+                        <div th:if="${result.level == 'SAFE'}" class="text-center py-3">
+                            <i class="bi bi-shield-fill-check text-success" style="font-size:4rem;"></i>
+                            <h5 class="fw-bold mt-3 text-success">No Breaches Found</h5>
+                            <p class="text-muted small">
+                                <strong th:text="${result.inputData}">email@example.com</strong>
+                                was not found in any known data breach in our database.
+                            </p>
+                            <div class="alert alert-success border-0">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Stay safe by using unique passwords for every account.
+                            </div>
+                        </div>
+
+                        <!-- Breached result -->
+                        <div th:if="${result.level != 'SAFE'}">
+                            <div class="text-center py-3">
+                                <i class="bi bi-shield-fill-exclamation text-danger" style="font-size:4rem;"></i>
+                                <h5 class="fw-bold mt-3 text-danger">Breach Detected!</h5>
+                                <p class="text-muted small">
+                                    Found in
+                                    <strong th:text="${result.breachCount} + ' known breach(es)'">3 known breaches</strong>
+                                </p>
+                            </div>
+
+                            <!-- Recommended actions -->
+                            <div th:if="${not #lists.isEmpty(result.actions)}">
+                                <h6 class="fw-semibold mb-3">
+                                    <i class="bi bi-list-check text-warning me-2"></i>Recommended Actions
+                                </h6>
+                                <ol class="ps-3">
+                                    <li class="mb-2 small" th:each="action : ${result.actions}"
+                                        th:text="${action}">Action item</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <a th:href="@{/tools/breach}" class="btn btn-outline-secondary btn-sm mt-2">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Check Another
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
 </body>
 </html>

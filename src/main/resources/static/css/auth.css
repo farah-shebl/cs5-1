@@ -1,0 +1,172 @@
+/* ============================================================
+   SECUREME — AUTH PAGE STYLES (login.html & register.html)
+   Uses the authLayout which has class="auth-body" on <body>
+   ============================================================ */
+
+/* ── Auth Body ── */
+.auth-body {
+  background: var(--bg-primary);
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+/* ── Outer container: splits into left brand panel + right form ── */
+.auth-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   LEFT BRAND PANEL (hidden on mobile, shown on lg+)
+   ============================================================ */
+.auth-brand-panel {
+  width: 45%;
+  flex-shrink: 0;
+  background:
+    linear-gradient(135deg, rgba(111, 66, 193, 0.9) 0%, rgba(0, 130, 180, 0.85) 100%),
+    radial-gradient(ellipse 80% 60% at 30% 40%, rgba(155, 109, 255, 0.4), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative grid overlay */
+.auth-brand-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* Decorative glow orb */
+.auth-brand-panel::after {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  bottom: -100px;
+  right: -100px;
+  pointer-events: none;
+}
+
+.auth-brand-content {
+  position: relative;
+  z-index: 1;
+  max-width: 360px;
+}
+
+.auth-brand-logo {
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.auth-brand-logo i {
+  font-size: 2.5rem;
+  filter: drop-shadow(0 0 15px rgba(255,255,255,0.4));
+}
+
+.auth-brand-logo span {
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+}
+
+/* Feature checklist on brand panel */
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: center;
+  color: rgba(255,255,255,0.85);
+  font-size: 0.9rem;
+}
+
+/* Guarantee badge */
+.auth-guarantee {
+  display: flex;
+  align-items: center;
+  color: rgba(255,255,255,0.85);
+  font-size: 0.875rem;
+}
+
+/* ============================================================
+   RIGHT FORM PANEL
+   ============================================================ */
+.auth-form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  background: var(--bg-primary);
+  overflow-y: auto;
+}
+
+.auth-form-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Form labels & headings */
+.auth-form-box h4 {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+/* Form check (remember me, terms) */
+.form-check-input {
+  background-color: var(--bg-input) !important;
+  border-color: var(--border-color) !important;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.form-check-input:checked {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.form-check-label { color: var(--text-secondary); }
+
+/* Divider */
+.auth-form-box hr {
+  border-color: var(--border-color);
+}
+
+/* Password strength bar inside register form */
+.auth-form-box .password-strength-bar {
+  margin-top: 0.5rem;
+}
+
+/* ============================================================
+   RESPONSIVE — mobile stacks form panel full width
+   ============================================================ */
+@media (max-width: 991.98px) {
+  .auth-brand-panel {
+    display: none !important;
+  }
+
+  .auth-form-panel {
+    padding: 2rem 1.25rem;
+  }
+
+  .auth-body {
+    align-items: flex-start;
+  }
+}
