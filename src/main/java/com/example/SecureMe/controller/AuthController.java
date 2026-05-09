@@ -25,12 +25,8 @@ public class AuthController {
         this.userService = userService;
     }
 
-    @PostConstruct
-    public void appInit() {
-        System.out.println("APPLICATION STARTED");
-    }
     //show homepage
-    @GetMapping("/")
+    @GetMapping("/home")
     public String showHome() { return "home"; }
 
 
@@ -50,11 +46,9 @@ public class AuthController {
     //process registration
     @PostMapping("/register")
     public String registerUser(@Valid @ModelAttribute("regDto") RegistrationDTO regDto, BindingResult bindingResult, Model model, HttpSession session) {
-        System.out.println("HAS ERRORS: " + bindingResult.hasErrors());
-        System.out.println("ERRORS: " + bindingResult.getAllErrors());
-        //        if (bindingResult.hasErrors()) {
-//            return "register";
-//        }
+        if (bindingResult.hasErrors()) {
+            return "register";
+        }
         User user = userService.createUser(regDto);
         if(user == null) {
             model.addAttribute("error", "Email already exists or password not confirmed!");
