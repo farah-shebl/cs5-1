@@ -3,19 +3,18 @@ package com.example.SecureMe;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
 public class SecureMeApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SecureMeApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(SecureMeApplication.class, args);
+    }
 
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder(12);
-	}
-
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+    // passwordEncoder goes in SecurityConfig.java — NOT here
 }
