@@ -1,10 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageStyles=~{::styles},
+          pageScripts=~{::scripts})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Email Scam Detector — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         TOOL: EMAIL SCAM DETECTOR
+         Dynamic: ${result}                  → ToolResult
+                  ${result.level}            → LOW | MEDIUM | HIGH
+                  ${result.highlightedEmail} → HTML string with <mark> tags from Python
+                  ${result.patterns}         → List<String> suspicious patterns found
+         ================================================================ -->
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='Email Scam Detector',
+    subtitle='Detect phishing, urgency tactics, and social engineering in email text.',
+    icon='bi-envelope-exclamation-fill')}"/>
+
+    <div class="container py-5">
+
+        <div class="row g-5">
+
+            <!-- ── Form ── -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-lg-5">
+                        <h5 class="fw-semibold mb-1">Paste Email Content</h5>
+                        <p class="text-muted small mb-4">
+                            Copy the body text of a suspicious email and paste it below.
+                            Do <strong>not</strong> include personal information.
+                        </p>
+
+                        <form th:action="@{/tools/email}" method="post">
+
+                            <div class="mb-4">
+                                <label for="emailContent" class="form-label fw-medium">Email Text</label>
+                                <textarea id="emailContent"
+                                          name="emailText"
+                                          class="form-control font-monospace"
+                                          rows="10"
+                                          placeholder="Paste the email content here..."
+                                          required
+                                          th:text="${submittedEmail}"></textarea>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <span class="form-text">Minimum 20 characters.</span>
+                                    <span class="form-text"><span id="charCount">0</span> chars</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                <i class="bi bi-search me-2"></i>Scan Email
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <small class="text-muted">
+                        Learn about <a th:href="@{/awareness/phishing}">Phishing</a>
+                        and <a th:href="@{/awareness/social-engineering}">Social Engineering</a>
+                    </small>
+                </div>
+            </div>
+
+            <!-- ── Result ── -->
+            <div class="col-lg-6" th:if="${result}">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-semibold mb-0">
+                            <i class="bi bi-envelope-exclamation me-2 text-danger"></i>Scan Result
+                        </h5>
+                        <th:block th:replace="~{fragments/cards :: resultBadge(level=${result.level})}"/>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <!-- Risk summary -->
+                        <div th:class="'alert border-0 ' +
+                        (${result.level == 'LOW'} ? 'alert-info' :
+                         ${result.level == 'MEDIUM'} ? 'alert-warning' : 'alert-danger')">
+                            <i th:class="'bi me-2 ' +
+                            (${result.level == 'LOW'} ? 'bi-info-circle-fill' :
+                             ${result.level == 'MEDIUM'} ? 'bi-exclamation-circle-fill' : 'bi-x-circle-fill')"></i>
+                            <strong>Risk Level: </strong>
+                            <span th:text="${result.level}">MEDIUM</span>
+                        </div>
+
+                        <!-- Suspicious patterns found -->
+                        <div th:if="${not #lists.isEmpty(result.patterns)}" class="mb-4">
+                            <h6 class="fw-semibold mb-3">
+                                <i class="bi bi-flag-fill text-danger me-2"></i>Detected Patterns
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-danger-subtle text-danger px-3 py-2"
+                                  th:each="pattern : ${result.patterns}"
+                                  th:text="${pattern}">Pattern</span>
+                            </div>
+                        </div>
+
+                        <!-- Highlighted email text (Python returns HTML with <mark> tags) -->
+                        <div th:if="${result.highlightedEmail}" class="mb-4">
+                            <h6 class="fw-semibold mb-3">
+                                <i class="bi bi-highlighter me-2 text-warning"></i>Highlighted Content
+                            </h6>
+                            <div class="highlighted-email-box p-3 rounded-2 font-monospace small"
+                                 th:utext="${result.highlightedEmail}">
+                                Email text with highlighted suspicious parts.
+                            </div>
+                        </div>
+
+                        <a th:href="@{/tools/email}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Scan Another
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+<scripts>
+    <script th:src="@{/js/tools/email.js}"></script>
+</scripts>
 </body>
 </html>

@@ -1,10 +1,143 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title th:text="${topic.title} + ' — SecureMe'">Topic — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- Breadcrumb -->
+    <div class="container pt-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/awareness}">Awareness</a></li>
+                <li class="breadcrumb-item active" th:text="${topic.category}">Category</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="container py-4">
+        <div class="row g-5">
+
+            <!-- Main Content -->
+            <article class="col-lg-8">
+
+                <!-- Topic Header -->
+                <div class="topic-header mb-4">
+                    <span class="badge bg-primary mb-2" th:text="${topic.category}">Category</span>
+                    <h1 class="h2 fw-bold" th:text="${topic.title}">Topic Title</h1>
+                    <div class="d-flex align-items-center gap-3 text-muted small mt-2">
+                        <span><i class="bi bi-person me-1"></i><span th:text="${topic.author ?: 'Admin'}">Admin</span></span>
+                    </div>
+                </div>
+
+                <!-- Topic Body -->
+                <div class="topic-body prose" th:utext="${topic.body}">
+                    <p>Topic content will appear here as rendered HTML.</p>
+                </div>
+
+                <!-- Related Tool CTA -->
+                <div class="related-tool-cta mt-5 p-4 rounded-3" th:if="${relatedTool}">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-tools fs-2 text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-semibold mb-1">
+                                Try It Yourself — <span th:text="${relatedTool.name}">Tool Name</span>
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                Apply what you just learned with our interactive security tool.
+                            </p>
+                        </div>
+                        <a th:href="${relatedTool.href}" class="btn btn-primary flex-shrink-0">
+                            <i class="bi bi-arrow-right me-1"></i>Open Tool
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Do & Don't section -->
+                <div class="row g-4 mt-2">
+                    <div class="col-md-6">
+                        <div class="do-dont-card do-card p-4 rounded-3">
+                            <h6 class="fw-bold text-success mb-3">
+                                <i class="bi bi-check-circle-fill me-2"></i>Do This
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                Best practices will be listed here.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="do-dont-card dont-card p-4 rounded-3">
+                            <h6 class="fw-bold text-danger mb-3">
+                                <i class="bi bi-x-circle-fill me-2"></i>Avoid This
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                Common mistakes will be listed here.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save button -->
+                <div class="mt-4" th:if="${isAuthenticated}">
+                    <form th:action="@{/saved/toggle}" method="post" class="d-inline">
+                        <input type="hidden" name="contentId" th:value="${topic.id}"/>
+                        <button type="submit"
+                                th:class="'btn btn-sm ' + (${isSaved} ? 'btn-warning' : 'btn-outline-warning')">
+                            <i th:class="'bi ' + (${isSaved} ? 'bi-bookmark-fill' : 'bi-bookmark') + ' me-1'"></i>
+                            <span th:text="${isSaved} ? 'Saved' : 'Save Article'">Save Article</span>
+                        </button>
+                    </form>
+                </div>
+
+            </article>
+
+            <!-- Sidebar -->
+            <aside class="col-lg-4">
+
+                <!-- Related topics -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-transparent">
+                        <h6 class="fw-semibold mb-0">
+                            <i class="bi bi-collection me-2 text-primary"></i>More Topics
+                        </h6>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a th:each="related : ${relatedTopics}"
+                           th:href="@{/awareness/{id}(id=${related.id})}"
+                           class="list-group-item list-group-item-action py-3">
+                            <div class="fw-medium small" th:text="${related.title}">Topic</div>
+                            <div class="text-muted" style="font-size:.75rem;" th:text="${related.category}">Category</div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- All tools link -->
+                <div class="card border-0 shadow-sm bg-primary text-white">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-tools fs-2 mb-3"></i>
+                        <h6 class="fw-bold mb-2">Security Tools</h6>
+                        <p class="small opacity-75 mb-3">Test your knowledge with our interactive tools.</p>
+                        <a th:href="@{/tools}" class="btn btn-light btn-sm">
+                            Browse Tools
+                        </a>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+</main>
 </body>
 </html>

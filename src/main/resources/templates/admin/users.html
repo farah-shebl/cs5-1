@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: adminLayout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
+<head>
+    <title>Manage Users — Admin</title>
+    <styles></styles>
+</head>
+<body>
+<main>
+
+    <!-- ================================================================
+         ADMIN: MANAGE USERS
+         Dynamic: ${users}       → Page<User>
+                  ${totalPages}  → int
+                  ${currentPage} → int
+         ================================================================ -->
+
+    <div class="admin-page-header mb-4">
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-people me-2 text-warning"></i>Manage Users
+        </h4>
+        <p class="text-muted small mb-0">View and manage all registered users.</p>
+    </div>
+
+    <!-- Search + filter bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <form th:action="@{/admin/users}" method="get" class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" name="q" class="form-control" placeholder="Search by name or email..."
+                               th:value="${searchQuery}"/>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        <option value="USER" th:selected="${filterRole == 'USER'}">Users</option>
+                        <option value="ADMIN" th:selected="${filterRole == 'ADMIN'}">Admins</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-filter me-2"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Tool Runs</th>
+                        <th class="pe-4 text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="user-avatar-sm"
+                                     th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}">U</div>
+                                <span class="fw-medium" th:text="${user.name}">Name</span>
+                            </div>
+                        </td>
+                        <td class="text-muted" th:text="${user.email}">email@example.com</td>
+                        <td>
+                            <span th:class="'badge ' + (${user.role == 'ADMIN'} ? 'bg-warning' : 'bg-secondary')"
+                                  th:text="${user.role}">USER</span>
+                        </td>
+                        <td class="text-muted" th:text="${user.toolRunCount ?: 0}">0</td>
+                        <td class="pe-4 text-end">
+                            <!-- Promote/demote role -->
+                            <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary me-1"
+                                        th:title="${user.role == 'ADMIN'} ? 'Demote to User' : 'Promote to Admin'">
+                                    <i th:class="'bi ' + (${user.role == 'ADMIN'} ? 'bi-arrow-down-circle' : 'bi-arrow-up-circle')"></i>
+                                </button>
+                            </form>
+                            <!-- Delete -->
+                            <button class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#confirmDeleteModal"
+                                    th:attr="data-item-id=${user.id},
+                                             data-item-name=${user.name},
+                                             data-delete-url=@{/admin/users/delete/{id}(id=${user.id})}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="5" class="text-center py-5 text-muted">No users found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer bg-transparent py-3" th:if="${totalPages > 1}">
+            <nav>
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    <li th:class="'page-item ' + (${currentPage == 0} ? 'disabled' : '')">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage - 1})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:class="'page-item ' + (${i == currentPage} ? 'active' : '')">
+                        <a class="page-link" th:href="@{/admin/users(page=${i})}" th:text="${i + 1}">1</a>
+                    </li>
+                    <li th:class="'page-item ' + (${currentPage == totalPages - 1} ? 'disabled' : '')">
+                        <a class="page-link" th:href="@{/admin/users(page=${currentPage + 1})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/cards :: confirmDeleteModal}"/>
+    <script>
+        document.getElementById('confirmDeleteModal').addEventListener('show.bs.modal', function(e) {
+            const btn = e.relatedTarget;
+            document.getElementById('deleteItemName').textContent = btn.dataset.itemName;
+            document.getElementById('deleteForm').action = btn.dataset.deleteUrl;
+        });
+    </script>
+</main>
+</body>
+</html>
