@@ -14,11 +14,8 @@ public class PasswordDTO {
 
     @NotBlank
     @Size(min = 8, max = 255)
-    private String confirmedPassword;
+    private String confirmPassword;
 
-    @NotBlank
-    @Size(max = 50)
-    private String role = "USER";
 
 
     public String getCurrPassword() {
@@ -37,15 +34,12 @@ public class PasswordDTO {
         this.newPassword = newPassword.replaceAll(" ", "");
     }
 
-    public String getConfirmedPassword() {
-        return confirmedPassword;
+    public String getConfirmPassword() {
+        return confirmPassword;
     }
 
-    public void setConfirmedPassword(String confirmedPassword) {
-        this.confirmedPassword = confirmedPassword.replaceAll(" ", "");
+    public void setConfirmedPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword.replaceAll(" ", "");
     }
 
-    public String getRole() {
-        return role;
-    }
 }

@@ -61,7 +61,7 @@ public class UserService {
         user.setName(updateDto.getName());
 
         Optional<User> oUser = userRepo.findByEmail(updateDto.getEmail());
-        if(oUser.isPresent()) {
+        if (oUser.isPresent() && !oUser.get().getId().equals(user.getId())) {
             return null;
         } else
             user.setEmail(updateDto.getEmail());
@@ -69,25 +69,25 @@ public class UserService {
         return userRepo.save(user);
     }
 
-    public User changePassword(PasswordDTO passDto, User user) { //what if the user entered the currpass as the new pass as well?
-        String currPass = passDto.getCurrPassword();
+    public User changePassword(PasswordDTO passDto, User user) {
+        String currPassword = passDto.getCurrPassword();
+        String newPassword = passDto.getNewPassword();
+        String confirmPassword = passDto.getConfirmPassword();
 
-        boolean isMatched = passwordEncoder.matches(currPass, user.getPassword());
-        if(!isMatched) {
+        if(!passwordEncoder.matches(currPassword, user.getPassword())) {
             return null; //el pass ely lesa da5la doesnt match el pass ely fel db
-        } else {
-            String newPass = passDto.getNewPassword();
-            String confirmedPass = passDto.getConfirmedPassword();
-
-            if(newPass.equals(confirmedPass)) {
-                String hashedNewPass = passwordEncoder.encode(confirmedPass);
-                user.setPassword(hashedNewPass);
-            }
-            else {
-                return null; //new passwords do not match
-            }
         }
-        return userRepo.save(user);
+        if(passwordEncoder.matches(newPassword, user.getPassword())) {
+            return null; // newpass cannot = curr pass
+        }
+        if(newPassword.equals(confirmPassword)) {
+                String hashedNewPass = passwordEncoder.encode(newPassword);
+                user.setPassword(hashedNewPass);
+                return userRepo.save(user);
+        }
+        else
+            return null; //new passwords do not match
+
     }
 
     public void deleteAccount(User user) {

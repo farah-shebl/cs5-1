@@ -15,10 +15,6 @@ public class UpdateProfileDTO {
     @Size(max = 255)
     private String email;
 
-    @NotBlank
-    @Size(max = 50)
-    private String role = "USER";
-
 
     public String getName() {
         return name;
@@ -36,7 +32,4 @@ public class UpdateProfileDTO {
         this.email = email.replaceAll(" ", "");
     }
 
-    public String getRole() {
-        return role;
-    }
 }

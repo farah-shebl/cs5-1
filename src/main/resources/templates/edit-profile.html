@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{::scripts})}">
+
+<head>
+    <title>Edit Profile — SecureMe</title>
+
+    <styles>
+        <style>
+            /* ── Page header (matches project .page-header pattern) ── */
+            .profile-edit-header {
+                background:
+                        linear-gradient(135deg, rgba(111, 66, 193, 0.2) 0%, rgba(0, 212, 255, 0.08) 100%),
+                        var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                position: relative;
+                overflow: hidden;
+                padding: 2rem 0;
+            }
+            .profile-edit-header::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                        radial-gradient(ellipse 70% 80% at 0% 50%, rgba(111, 66, 193, 0.15), transparent),
+                        radial-gradient(ellipse 40% 60% at 100% 50%, rgba(0, 212, 255, 0.08), transparent);
+                pointer-events: none;
+            }
+            .profile-edit-header::after {
+                content: '';
+                position: absolute;
+                bottom: 0; left: 0; right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--neon-purple), var(--neon-cyan), transparent);
+            }
+
+            /* ── Form note / helper ─────────────────────────────── */
+            .form-helper-note {
+                background: rgba(111, 66, 193, 0.06);
+                border: 1px solid rgba(111, 66, 193, 0.2);
+                border-left: 3px solid var(--neon-purple);
+                border-radius: var(--radius-sm);
+                padding: 0.75rem 1rem;
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                line-height: 1.6;
+            }
+            .form-helper-note a {
+                color: var(--neon-purple);
+                font-weight: 500;
+            }
+            .form-helper-note a:hover { color: var(--neon-cyan); }
+        </style>
+    </styles>
+</head>
+
+<body>
+<main>
+
+    <!--
+        EDIT PROFILE PAGE
+        ─────────────────────────────────────────────────────────
+        Controller  : ProfileController
+          GET  /profile/update  → showUpdateProfilePage()  → returns "edit-profile"
+          POST /profile/update  → updateUserProfile()
+            @ModelAttribute UpdateProfileDTO (fields: name, email)
+            model.addAttribute("error", "Email already in use!")  on conflict
+            On success → session.setAttribute("user", updated) + redirect:/profile/view
+
+        UpdateProfileDTO fields:
+          - name   (String, min=3, max=255)
+          - email  (String, @Email, max=255)
+
+        The controller binds the DTO using @ModelAttribute — no th:object binding
+        to a pre-populated object is passed; form uses plain name attributes.
+        Error is rendered via ${error} model attribute.
+    -->
+
+    <!-- ── Page Header ───────────────────────────────────────── -->
+    <section class="profile-edit-header">
+        <div class="container position-relative" style="z-index:1">
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/profile/view}" class="text-muted text-decoration-none">
+                            <i class="bi bi-person-circle me-1"></i>Profile
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-muted">Edit Profile</li>
+                </ol>
+            </nav>
+            <div class="d-flex align-items-center gap-3">
+                <div class="page-header-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <div>
+                    <h1 class="h4 fw-bold mb-0">Edit Profile</h1>
+                    <p class="text-muted small mb-0">Update your name and email address</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Form Content ───────────────────────────────────────── -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+
+                <!-- ── Error Alert ──────────────────────────────── -->
+                <!--
+                    Controller sets model.addAttribute("error", "...")
+                    when email is already taken.
+                -->
+                <div th:if="${error}"
+                     class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4"
+                     role="alert">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                    <span th:text="${error}">An error occurred.</span>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- ── Edit Profile Form Card ────────────────────── -->
+                <div class="card">
+                    <div class="card-header d-flex align-items-center gap-2 py-3">
+                        <i class="bi bi-person-gear text-primary"></i>
+                        <span class="fw-semibold">Profile Information</span>
+                    </div>
+                    <div class="card-body">
+
+                        <!--
+                            EDIT PROFILE FORM
+                            ─────────────────────────────────────────────────────
+                            POST /profile/update
+                            @ModelAttribute UpdateProfileDTO:
+                              - name   → input name="name"
+                              - email  → input name="email"
+
+                            Current values pre-filled from session.user.*
+                            (controller does not pass a DTO model attr for GET,
+                             so we read from session directly)
+                        -->
+                        <form th:action="@{/profile/update}"
+                              method="post"
+                              class="needs-validation"
+                              novalidate>
+
+                            <!-- Full Name -->
+                            <div class="mb-4">
+                                <label for="name" class="form-label fw-medium">
+                                    <i class="bi bi-person me-1 text-primary"></i>Full Name
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+                                    <input type="text"
+                                           id="name"
+                                           name="name"
+                                           class="form-control"
+                                           th:value="${session.user.name}"
+                                           placeholder="e.g. Jane Doe"
+                                           autocomplete="name"
+                                           minlength="3"
+                                           maxlength="100"
+                                           required />
+                                    <div class="invalid-feedback">
+                                        Name must be at least 3 characters.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Email Address -->
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-medium">
+                                    <i class="bi bi-envelope me-1 text-primary"></i>Email Address
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           class="form-control"
+                                           th:value="${session.user.email}"
+                                           placeholder="you@example.com"
+                                           autocomplete="email"
+                                           maxlength="255"
+                                           required />
+                                    <div class="invalid-feedback">
+                                        Please enter a valid email address.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Helper note -->
+                            <div class="form-helper-note mb-4">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Only your <strong>name</strong> and <strong>email</strong> can be updated here.
+                                To change your password, visit the
+                                <a th:href="@{/profile/change-password}">Change Password</a> page.
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a th:href="@{/profile/view}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg me-1"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-floppy me-1"></i>Save Changes
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div><!-- /card-body -->
+                </div><!-- /card -->
+
+            </div><!-- /col -->
+        </div><!-- /row -->
+    </div><!-- /container -->
+
+</main>
+
+<scripts>
+    <script th:inline="none">
+        /* Bootstrap client-side validation */
+        (function () {
+            'use strict';
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+</scripts>
+
+</body>
+</html>

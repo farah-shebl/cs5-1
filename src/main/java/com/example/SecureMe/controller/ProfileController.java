@@ -24,9 +24,25 @@ public class ProfileController {
 
     //show profile
     @GetMapping("/view")
-    public String showUserProfile() { return "profile"; }
+    public String showUserProfile(HttpSession session) {
+//        User user = (User) session.getAttribute("user");
+//        if(user == null) {
+//            return "redirect:/login";
+//        }
+        return "profile";
+    }
 
-    //update profile
+    //show update profile page
+    @GetMapping("/update")
+    public String showUpdateProfilePage(HttpSession session) {
+//        User user = (User) session.getAttribute("user");
+//        if(user == null) {
+//            return "redirect:/login";
+//        }
+        return "edit-profile";
+    }
+
+    //process updating
     @PostMapping("/update")
     public String updateUserProfile (HttpSession session, @ModelAttribute UpdateProfileDTO updateDto, Model model) {
         User user = (User) session.getAttribute("user");
@@ -37,14 +53,24 @@ public class ProfileController {
         user = userService.updateProfile(updateDto, user);
         if(user == null) {
             model.addAttribute("error", "Email already in use!");
-            return "/profile/update";
+            return "edit-profile";
         }
         else {
             session.setAttribute("user", user);
-            return "/profile/view";
+            return "redirect:/profile/view";
         }
     }
 
+
+    //show change password page
+    @GetMapping("/change-password")
+    public String showChangePasswordPage(HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if(user == null) {
+            return "redirect:/login";
+        }
+        return "change-password";
+    }
 
     //change pass
     @PostMapping("/change-password")
@@ -56,14 +82,13 @@ public class ProfileController {
         user = userService.changePassword(passDto, user);
         if(user == null) {
             model.addAttribute("error", "Invaild current password or new password!");
-            return "/profile/change-password";
+            return "change-password";
         } else {
             session.setAttribute("user", user);
-            return "/profile/view";
+            return "redirect:/profile/view";
         }
 
     }
-
 
     //delete account
     @PostMapping("/delete")

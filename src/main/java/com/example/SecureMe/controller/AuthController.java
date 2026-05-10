@@ -25,9 +25,9 @@ public class AuthController {
         this.userService = userService;
     }
 
-    //show homepage
-    @GetMapping("/home")
-    public String showHome() { return "home"; }
+//    //show homepage
+//    @GetMapping("/home")
+//    public String showHome() { return "home"; }
 
 
     //show about page
@@ -49,6 +49,7 @@ public class AuthController {
         if (bindingResult.hasErrors()) {
             return "register";
         }
+
         User user = userService.createUser(regDto);
         if(user == null) {
             model.addAttribute("error", "Email already exists or password not confirmed!");

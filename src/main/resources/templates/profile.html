@@ -5,120 +5,332 @@
           title=~{::title},
           content=~{::main},
           pageStyles=~{::styles},
-          pageScripts=~{})}">
+          pageScripts=~{::scripts})}">
+
 <head>
     <title>My Profile — SecureMe</title>
-    <styles></styles>
+
+    <styles>
+        <style>
+            /* ── Profile Hero ─────────────────────────────────── */
+            .profile-hero {
+                background:
+                        linear-gradient(135deg, rgba(111, 66, 193, 0.2) 0%, rgba(0, 212, 255, 0.08) 100%),
+                        var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                position: relative;
+                overflow: hidden;
+                padding: 2.5rem 0;
+            }
+            .profile-hero::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                        radial-gradient(ellipse 70% 80% at 0% 50%, rgba(111, 66, 193, 0.15), transparent),
+                        radial-gradient(ellipse 40% 60% at 100% 50%, rgba(0, 212, 255, 0.08), transparent);
+                pointer-events: none;
+            }
+            .profile-hero::after {
+                content: '';
+                position: absolute;
+                bottom: 0; left: 0; right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--neon-purple), var(--neon-cyan), transparent);
+            }
+
+            /* ── Avatar ─────────────────────────────────────────── */
+            .profile-avatar {
+                width: 72px;
+                height: 72px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--color-primary) 0%, var(--neon-cyan) 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-display);
+                font-size: 1.7rem;
+                font-weight: 700;
+                color: #fff;
+                box-shadow: 0 0 30px rgba(111, 66, 193, 0.5);
+                flex-shrink: 0;
+                letter-spacing: 0;
+            }
+
+            /* ── Info rows ───────────────────────────────────────── */
+            .profile-info-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem 1.5rem;
+                border-bottom: 1px solid var(--border-color);
+                transition: background 0.2s ease;
+            }
+            .profile-info-row:last-child { border-bottom: none; }
+            .profile-info-row:hover { background: rgba(111, 66, 193, 0.04); }
+
+            .profile-info-label {
+                display: flex;
+                align-items: center;
+                gap: 0.55rem;
+                font-size: 0.78rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: var(--text-muted);
+                flex-shrink: 0;
+            }
+            .profile-info-value {
+                font-size: 0.92rem;
+                color: var(--text-primary);
+                font-weight: 500;
+                word-break: break-all;
+                text-align: right;
+            }
+
+            /* ── Action buttons ──────────────────────────────────── */
+            .profile-action-btn {
+                display: flex;
+                align-items: center;
+                gap: 0.9rem;
+                padding: 1rem 1.1rem;
+                border-radius: var(--radius-md);
+                border: 1px solid var(--border-color);
+                background: var(--bg-card);
+                color: var(--text-primary);
+                text-decoration: none;
+                transition: all 0.25s ease;
+                font-size: 0.9rem;
+            }
+            .profile-action-btn:hover {
+                border-color: var(--border-glow);
+                background: var(--bg-card-hover);
+                color: var(--text-primary);
+                box-shadow: 0 0 20px rgba(111, 66, 193, 0.15);
+                transform: translateY(-2px);
+            }
+            .profile-action-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: var(--radius-sm);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.05rem;
+                flex-shrink: 0;
+            }
+            .icon-purple {
+                background: rgba(111, 66, 193, 0.15);
+                color: var(--neon-purple);
+            }
+            .icon-cyan {
+                background: rgba(0, 212, 255, 0.1);
+                color: var(--neon-cyan);
+            }
+
+            /* ── Danger zone ─────────────────────────────────────── */
+            .danger-zone-card {
+                border: 1px solid rgba(220, 53, 69, 0.3) !important;
+                background: rgba(220, 53, 69, 0.03) !important;
+            }
+            .danger-zone-card:hover {
+                border-color: rgba(220, 53, 69, 0.5) !important;
+                box-shadow: 0 0 25px rgba(220, 53, 69, 0.08) !important;
+                transform: none !important;
+            }
+            .danger-zone-header {
+                background: rgba(220, 53, 69, 0.06) !important;
+                border-bottom: 1px solid rgba(220, 53, 69, 0.2) !important;
+            }
+        </style>
+    </styles>
 </head>
+
 <body>
 <main>
 
-    <!-- ================================================================
-         PROFILE PAGE
-         Dynamic: ${profileForm} → bound to ProfileDto
-                  ${currentUser} → User entity for display
-         ================================================================ -->
+    <!--
+        PROFILE PAGE
+        ─────────────────────────────────────────────────────
+        Controller : ProfileController  GET  /profile/view
+        Session    : session.user  → User object
+        No model attrs needed — reads directly from session.user
+    -->
 
-    <th:block th:replace="~{fragments/cards :: pageHeader(
-    title='My Profile',
-    subtitle='Manage your account details.',
-    icon='bi-person-circle')}"/>
+    <!-- ── Profile Hero ──────────────────────────────────────── -->
+    <section class="profile-hero">
+        <div class="container position-relative" style="z-index:1">
+            <div class="d-flex align-items-center gap-4">
+                <!-- Avatar: first character of user's name -->
+                <div class="profile-avatar"
+                     th:text="${#strings.substring(session.user.name, 0, 1).toUpperCase()}">U</div>
 
-    <div class="container py-5">
-        <div class="row g-5 justify-content-center">
-
-            <!-- ── Profile sidebar ── -->
-            <div class="col-lg-3 text-center">
-                <div class="profile-avatar-lg mx-auto mb-3">
-                    <span th:text="${#strings.substring(currentUser.name, 0, 1).toUpperCase()}">U</span>
+                <div>
+                    <p class="text-muted small mb-1 text-uppercase fw-semibold"
+                       style="letter-spacing:.08em; font-size:.72rem;">
+                        <i class="bi bi-person-circle me-1"></i>Account Profile
+                    </p>
+                    <h1 class="h3 fw-bold mb-0" th:text="${session.user.name}">Full Name</h1>
+                    <p class="text-muted mb-0 small" th:text="${session.user.email}">email@example.com</p>
                 </div>
-                <h5 class="fw-bold mb-1" th:text="${currentUser.name}">User Name</h5>
-                <p class="text-muted small" th:text="${currentUser.email}">user@example.com</p>
-                <span class="badge"
-                      th:class="'badge ' + (${currentUser.role == 'ADMIN'} ? 'bg-warning' : 'bg-primary')"
-                      th:text="${currentUser.role}">USER</span>
-            </div>
-
-            <!-- ── Profile form ── -->
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-transparent py-3">
-                        <h6 class="fw-semibold mb-0">Account Information</h6>
-                    </div>
-                    <div class="card-body p-4">
-
-                        <form th:action="@{/profile}" th:object="${profileForm}" method="post">
-
-                            <div class="mb-3">
-                                <label for="profileName" class="form-label fw-medium">Full Name</label>
-                                <input type="text" id="profileName" th:field="*{name}"
-                                       class="form-control" placeholder="Your full name"/>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="profileEmail" class="form-label fw-medium">Email</label>
-                                <input type="email" id="profileEmail" th:field="*{email}"
-                                       class="form-control" placeholder="your@email.com"/>
-                            </div>
-
-                            <hr class="my-4"/>
-                            <h6 class="fw-semibold mb-3">Change Password</h6>
-
-                            <div class="mb-3">
-                                <label for="currentPwd" class="form-label fw-medium">Current Password</label>
-                                <input type="password" id="currentPwd" name="currentPassword"
-                                       class="form-control" placeholder="Enter current password"/>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="newPwd" class="form-label fw-medium">New Password</label>
-                                <input type="password" id="newPwd" name="newPassword"
-                                       class="form-control" placeholder="Enter new password"/>
-                            </div>
-
-                            <div class="mb-4">
-                                <label for="confirmNewPwd" class="form-label fw-medium">Confirm New Password</label>
-                                <input type="password" id="confirmNewPwd" name="confirmNewPassword"
-                                       class="form-control" placeholder="Repeat new password"/>
-                            </div>
-
-                            <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-save me-2"></i>Save Changes
-                                </button>
-                                <a th:href="@{/dashboard}" class="btn btn-outline-secondary">Cancel</a>
-                            </div>
-
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Danger zone -->
-                <div class="card border-0 shadow-sm border-danger mt-4">
-                    <div class="card-header bg-transparent py-3 border-danger">
-                        <h6 class="fw-semibold text-danger mb-0">
-                            <i class="bi bi-exclamation-triangle me-2"></i>Danger Zone
-                        </h6>
-                    </div>
-                    <div class="card-body p-4">
-                        <p class="small text-muted mb-3">
-                            Permanently delete your account and all associated data.
-                            This action cannot be undone.
-                        </p>
-                        <button type="button" class="btn btn-outline-danger btn-sm"
-                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">
-                            <i class="bi bi-trash me-2"></i>Delete Account
-                        </button>
-                    </div>
-                </div>
-
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Delete account modal -->
-    <th:block th:replace="~{fragments/cards :: confirmDeleteModal}"/>
+    <!-- ── Content ────────────────────────────────────────────── -->
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+
+            <!-- ── Left: info + settings + danger ─────────────── -->
+            <div class="col-lg-7">
+
+                <!-- Account Details Card -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex align-items-center gap-2 py-3">
+                        <i class="bi bi-person-lines-fill text-primary"></i>
+                        <span class="fw-semibold">Account Details</span>
+                    </div>
+                    <div class="p-0">
+                        <div class="profile-info-row">
+                            <div class="profile-info-label">
+                                <i class="bi bi-person"></i>Full Name
+                            </div>
+                            <div class="profile-info-value" th:text="${session.user.name}">Jane Doe</div>
+                        </div>
+                        <div class="profile-info-row">
+                            <div class="profile-info-label">
+                                <i class="bi bi-envelope"></i>Email Address
+                            </div>
+                            <div class="profile-info-value" th:text="${session.user.email}">jane@example.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Card -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex align-items-center gap-2 py-3">
+                        <i class="bi bi-sliders text-primary"></i>
+                        <span class="fw-semibold">Account Settings</span>
+                    </div>
+                    <div class="card-body d-flex flex-column gap-3">
+
+                        <!-- Edit Profile → GET /profile/update -->
+                        <a th:href="@{/profile/update}" class="profile-action-btn">
+                            <div class="profile-action-icon icon-purple">
+                                <i class="bi bi-pencil-square"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold mb-0">Edit Profile</div>
+                                <div class="text-muted small">Update your name and email address</div>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+
+                        <!-- Change Password → GET /profile/change-password -->
+                        <a th:href="@{/profile/change-password}" class="profile-action-btn">
+                            <div class="profile-action-icon icon-cyan">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold mb-0">Change Password</div>
+                                <div class="text-muted small">Update your account password securely</div>
+                            </div>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="card danger-zone-card">
+                    <div class="card-header danger-zone-header d-flex align-items-center gap-2 py-3">
+                        <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                        <span class="fw-semibold text-danger"
+                              style="font-size:.78rem; text-transform:uppercase; letter-spacing:.08em;">
+                            Danger Zone
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                            <div>
+                                <p class="fw-semibold mb-1">Delete Account</p>
+                                <p class="text-muted small mb-0">
+                                    Permanently delete your account and all associated data.
+                                    This action <strong>cannot be undone</strong>.
+                                </p>
+                            </div>
+
+                            <!--
+                                DELETE ACCOUNT FORM
+                                POST /profile/delete — ProfileController.deleteUserAccount()
+                                userService.deleteAccount(user) → session.invalidate() → redirect:/home
+                            -->
+                            <form th:action="@{/profile/delete}" method="post" id="deleteAccountForm">
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        onclick="confirmDeleteAccount()">
+                                    <i class="bi bi-trash3 me-1"></i>Delete Account
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /col-lg-7 -->
+
+            <!-- ── Right: quick tips + dashboard shortcut ──────── -->
+            <div class="col-lg-4">
+
+                <div class="card mb-4">
+                    <div class="card-header d-flex align-items-center gap-2 py-3">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <span class="fw-semibold">Security Tips</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0" style="font-size:.875rem; line-height:1.8;">
+                            <li class="d-flex gap-2 mb-3">
+                                <i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i>
+                                <span class="text-muted">Use a strong, unique password of at least 8 characters.</span>
+                            </li>
+                            <li class="d-flex gap-2 mb-3">
+                                <i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i>
+                                <span class="text-muted">Keep your email address up to date for account recovery.</span>
+                            </li>
+                            <li class="d-flex gap-2 mb-0">
+                                <i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0"></i>
+                                <span class="text-muted">Never share your credentials with anyone.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-speedometer2 text-primary fs-2 d-block mb-2"></i>
+                        <p class="fw-semibold mb-1">Dashboard</p>
+                        <p class="text-muted small mb-3">View your security activity and tool history.</p>
+                        <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm w-100">
+                            Go to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div><!-- /col-lg-4 -->
+
+        </div><!-- /row -->
+    </div><!-- /container -->
 
 </main>
+
+<scripts>
+    <script th:inline="none">
+        function confirmDeleteAccount() {
+            if (window.confirm('Are you sure you want to permanently delete your account?\nThis action cannot be undone.')) {
+                document.getElementById('deleteAccountForm').submit();
+            }
+        }
+    </script>
+</scripts>
+
 </body>
 </html>
