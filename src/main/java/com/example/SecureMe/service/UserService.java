@@ -1,11 +1,8 @@
 package com.example.SecureMe.service;
 
-import com.example.SecureMe.DTO.AdminLoginDTO;
-import com.example.SecureMe.DTO.LoginDTO;
-import com.example.SecureMe.DTO.RegistrationDTO;
+import com.example.SecureMe.DTO.*;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.repository.UserRepository;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,28 +20,29 @@ public class UserService {
     }
 
     public User createUser(RegistrationDTO regDto) {
-        Optional<User> oUser = userRepo.findByEmail(regDto.getEmail());
-        if(oUser.isEmpty()) {
-            User user = new User(); // why dont we just use regDto 3latol? 3shan el db btt3amel m3 user and not regdto
-
-            String hashedPass = passwordEncoder.encode(regDto.getPassword());
-            user.setPassword(hashedPass);
-            user.setEmail(regDto.getEmail());
-            user.setName(regDto.getName());
-
-            return userRepo.save(user);
-        }
-        else {
+        if (userRepo.findByEmail(regDto.getEmail()).isPresent()) {
             return null;
         }
+
+        if (!regDto.getPassword().equals(regDto.getConfirmPassword())) {
+            return null;
+        }
+
+        User user = new User();
+        user.setEmail(regDto.getEmail());
+        user.setName(regDto.getName());
+        user.setRole("USER");
+        user.setPassword(passwordEncoder.encode(regDto.getPassword()));
+
+        return userRepo.save(user);
     }
 
     public User loginUser(LoginDTO loginDto) {
         Optional<User> oUser = userRepo.findByEmail(loginDto.getEmail());
         if(oUser.isPresent()) {
             User user = oUser.get();
-            String hashedPassword = passwordEncoder.encode(loginDto.getPassword());
-            boolean isMatched = passwordEncoder.matches(loginDto.getPassword(), hashedPassword);
+            //String hashedPassword = passwordEncoder.encode(loginDto.getPassword());
+            boolean isMatched = passwordEncoder.matches(loginDto.getPassword(), user.getPassword());
 
             if(isMatched) {
                 return user;
@@ -57,6 +55,43 @@ public class UserService {
             return null;
         }
 
+    }
+
+    public User updateProfile(UpdateProfileDTO updateDto, User user) {
+        user.setName(updateDto.getName());
+
+        Optional<User> oUser = userRepo.findByEmail(updateDto.getEmail());
+        if(oUser.isPresent()) {
+            return null;
+        } else
+            user.setEmail(updateDto.getEmail());
+
+        return userRepo.save(user);
+    }
+
+    public User changePassword(PasswordDTO passDto, User user) { //what if the user entered the currpass as the new pass as well?
+        String currPass = passDto.getCurrPassword();
+
+        boolean isMatched = passwordEncoder.matches(currPass, user.getPassword());
+        if(!isMatched) {
+            return null; //el pass ely lesa da5la doesnt match el pass ely fel db
+        } else {
+            String newPass = passDto.getNewPassword();
+            String confirmedPass = passDto.getConfirmedPassword();
+
+            if(newPass.equals(confirmedPass)) {
+                String hashedNewPass = passwordEncoder.encode(confirmedPass);
+                user.setPassword(hashedNewPass);
+            }
+            else {
+                return null; //new passwords do not match
+            }
+        }
+        return userRepo.save(user);
+    }
+
+    public void deleteAccount(User user) {
+        userRepo.delete(user);
     }
 
 // -------------------------------------------------------------------------------------------------------------------

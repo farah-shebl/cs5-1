@@ -5,12 +5,16 @@ import com.example.SecureMe.DTO.LoginDTO;
 import com.example.SecureMe.DTO.RegistrationDTO;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.service.UserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
@@ -21,31 +25,53 @@ public class AuthController {
         this.userService = userService;
     }
 
+    //show homepage
+    @GetMapping("/home")
+    public String showHome() { return "home"; }
+
+
+    //show about page
+    @GetMapping("/about")
+    public String showAbout() { return "about"; }
+
+
     //show registration page
     @GetMapping("/register")
-    public String showRegisterForm() {
+    public String showRegisterForm(Model model) {
+        model.addAttribute("regDto", new RegistrationDTO());
         return "register";
     }
 
 
     //process registration
-    @PostMapping("/register") //add to sesh
-    public String registerUser(@ModelAttribute RegistrationDTO regDto, Model model, HttpSession session) {
+    @PostMapping("/register")
+    public String registerUser(@Valid @ModelAttribute("regDto") RegistrationDTO regDto, BindingResult bindingResult, Model model, HttpSession session) {
+        if (bindingResult.hasErrors()) {
+            return "register";
+        }
         User user = userService.createUser(regDto);
         if(user == null) {
-            model.addAttribute("error", "Email already exists!");
+            model.addAttribute("error", "Email already exists or password not confirmed!");
             return "register";
         }
         else {
             session.setAttribute("user", user);
-            return "redirect:/home";
+            return "redirect:/";
         }
     }
 
 
     //show login page
     @GetMapping("/login")
-    public String showLoginForm() {
+    public String showLoginForm(Model model, @RequestParam(required=false) String error, @RequestParam(required=false) String logout) {
+        if (error != null) {
+            model.addAttribute("loginError", true);
+        }
+
+        if (logout != null) {
+            model.addAttribute("logoutSuccess", true);
+        }
+
         return "login";
     }
 
@@ -55,12 +81,11 @@ public class AuthController {
     public String loginUser(@ModelAttribute LoginDTO loginDto, Model model, HttpSession session) {
         User user = userService.loginUser(loginDto);
         if(user == null) {
-            model.addAttribute("error", "Invalid email or password!");
+            model.addAttribute("loginError", true);
             return "login";
-        } else {
-            session.setAttribute("user", user);
-            return "redirect:/home";
         }
+        session.setAttribute("user", user);
+        return "redirect:/";
     }
 
     //log user out
