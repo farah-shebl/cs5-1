@@ -39,6 +39,10 @@ public class PageController {
         return "home";
     }
 
+    //show about page
+    @GetMapping("/about")
+    public String showAbout() { return "about"; }
+
     // ── SAF7ET LIST EL AWARENESS ──
     // EL URL: /awareness  OR  /awareness?category=phishing
     // byb3at topics (el articles) + categories (3shan filter buttons)
