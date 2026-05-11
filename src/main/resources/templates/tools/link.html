@@ -5,7 +5,6 @@
           title=~{::title},
           content=~{::main},
           pageStyles=~{::styles},
-          pageStyles=~{::styles},
           pageScripts=~{::scripts})}">
 <head>
     <title>Link Checker — SecureMe</title>
@@ -40,19 +39,21 @@
                             Paste any link — we'll check for phishing patterns, insecure protocols, and suspicious domains.
                         </p>
 
-                        <form th:action="@{/tools/link}" method="post">
+                        <form th:action="@{/tools/link}" th:object="${linkDto}" method="post">
 
                             <div class="mb-4">
                                 <label for="urlInput" class="form-label fw-medium">URL / Link</label>
                                 <div class="input-group input-group-lg">
                                     <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
-                                    <input type="url"
+                                    <input type="text"
                                            id="urlInput"
-                                           name="url"
-                                           class="form-control font-monospace"
+                                           th:field="*{url}"
+                                           th:class="${#fields.hasErrors('url')} ? 'form-control font-monospace is-invalid' : 'form-control font-monospace'"
                                            placeholder="https://example.com/verify-account"
-                                           th:value="${submittedUrl}"
                                            required/>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('url')}" th:errors="*{url}">
+                                    Validation error
                                 </div>
                                 <div class="form-text">Supports http://, https://, and bare domains.</div>
                             </div>

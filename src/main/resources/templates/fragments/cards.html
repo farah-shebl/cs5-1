@@ -70,10 +70,12 @@
         th:text="${entry.inputData}">user@example.com</td>
     <td>
         <!-- Inline badge — level from result JSON -->
-        <span th:class="'badge ' +
-            (${entry.riskLevel == 'SAFE'} ? 'bg-success' :
-             ${entry.riskLevel == 'LOW'} ? 'bg-info' :
-             ${entry.riskLevel == 'MEDIUM'} ? 'bg-warning text-dark' : 'bg-danger')"
+        <span th:class="${'badge ' +
+            (entry.riskLevel == 'SAFE'       ? 'bg-success' :
+             entry.riskLevel == 'LOW'        ? 'bg-info' :
+             entry.riskLevel == 'MEDIUM'     ? 'bg-warning text-dark' :
+             entry.riskLevel == 'STRONG'     ? 'bg-success' :
+             entry.riskLevel == 'SUSPICIOUS' ? 'bg-warning text-dark' : 'bg-danger')}"
               th:text="${entry.riskLevel}">SAFE</span>
     </td>
     <td class="text-muted small"
