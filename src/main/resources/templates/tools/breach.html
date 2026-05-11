@@ -38,7 +38,7 @@
                             We do not store any submitted information.
                         </p>
 
-                        <form th:action="@{/tools/breach}" method="post">
+                        <form th:action="@{/tools/breach}" th:object="${breachDto}" method="post">
 
                             <div class="mb-4">
                                 <label for="breachInput" class="form-label fw-medium">Email or Username</label>
@@ -46,11 +46,13 @@
                                     <span class="input-group-text"><i class="bi bi-database-exclamation"></i></span>
                                     <input type="text"
                                            id="breachInput"
-                                           name="identifier"
-                                           class="form-control"
+                                           th:field="*{identifier}"
+                                           th:class="${#fields.hasErrors('identifier')} ? 'form-control is-invalid' : 'form-control'"
                                            placeholder="you@example.com or username"
-                                           th:value="${submittedIdentifier}"
                                            required/>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('identifier')}" th:errors="*{identifier}">
+                                    Validation error
                                 </div>
                             </div>
 
