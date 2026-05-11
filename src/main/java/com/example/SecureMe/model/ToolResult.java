@@ -58,10 +58,6 @@ public class ToolResult {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public User getUser() {
         return user;
     }
@@ -99,4 +95,23 @@ public class ToolResult {
     }
 
     // No setCreatedAt — @PrePersist handles this automatically
+
+    public String getRiskLevel() {
+
+        if (result == null || result.isBlank()) return "—";
+
+        String r = result.toLowerCase();
+
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("level=([a-z]+)")
+                .matcher(r);
+
+        if (m.find()) {
+            return m.group(1).toUpperCase();
+        }
+
+        return "—";
+    }
+
 }
+
