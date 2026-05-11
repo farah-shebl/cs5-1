@@ -13,9 +13,7 @@ public class LoginDTO {
     @Size(min = 8, max = 255)
     private String password;
 
-    @NotBlank
-    @Size(max = 50)
-    private String role = "USER";
+    private String role;
 
 
     public String getEmail() {
@@ -36,6 +34,10 @@ public class LoginDTO {
 
     public String getRole() {
         return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role.replaceAll(" ", "");
     }
 
 }

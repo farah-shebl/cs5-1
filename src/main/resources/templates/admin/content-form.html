@@ -7,31 +7,22 @@
           pageStyles=~{::styles},
           pageScripts=~{})}">
 <head>
-    <!-- Dynamic title: Add vs Edit -->
-    <title th:text="${contentForm?.id != null ? 'Edit Content' : 'Add Content'} + ' — Admin'">Content Form — Admin</title>
+    <title th:text="${isEdit ? 'Edit Content' : 'Add Content'} + ' — Admin'">Content Form — Admin</title>
     <styles></styles>
 </head>
 <body>
 <main>
 
-    <!-- ================================================================
-         ADMIN: ADD / EDIT CONTENT
-         Dynamic: ${contentForm}    → Content entity (empty for add, populated for edit)
-                  ${isEdit}         → Boolean for page title / submit label
-                  th:action         → switches between /add and /edit/{id}
-         ================================================================ -->
-
     <div class="admin-page-header mb-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-2">
-                <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/admin}">Dashboard</a></li>
                 <li class="breadcrumb-item"><a th:href="@{/admin/content}">Content</a></li>
-                <li class="breadcrumb-item active"
-                    th:text="${isEdit ? 'Edit' : 'Add New'}">Add New</li>
+                <li class="breadcrumb-item active" th:text="${isEdit ? 'Edit' : 'Add New'}">Add New</li>
             </ol>
         </nav>
         <h4 class="fw-bold mb-1">
-            <i th:class="'bi me-2 text-warning ' + (${isEdit} ? 'bi-pencil-square' : 'bi-plus-circle')" ></i>
+            <i th:class="'bi me-2 text-warning ' + (${isEdit} ? 'bi-pencil-square' : 'bi-plus-circle')"></i>
             <span th:text="${isEdit ? 'Edit Content' : 'Add New Content'}">Content</span>
         </h4>
     </div>
@@ -41,33 +32,38 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-lg-5">
 
-                    <!-- FORM: action switches between add and edit -->
                     <form th:action="${isEdit} ? @{/admin/content/edit/{id}(id=${contentForm.id})} : @{/admin/content/add}"
                           th:object="${contentForm}"
                           method="post"
                           class="needs-validation"
                           novalidate>
-                        <input type="hidden" th:if="${isEdit}" th:field="*{id}"/>
 
                         <!-- Title -->
                         <div class="mb-4">
-                            <label for="contentTitle" class="form-label fw-medium">Title</label>
+                            <label for="contentTitle" class="form-label fw-medium">Title <span class="text-danger">*</span></label>
                             <input type="text"
                                    id="contentTitle"
                                    th:field="*{title}"
-                                   th:class="${#fields.hasErrors('title')} ? 'form-control is-invalid' : 'form-control'"
+                                   class="form-control"
                                    placeholder="Article or topic title"
                                    required/>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}"
-                                 th:errors="*{title}">Title is required.</div>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="mb-4">
+                            <label for="contentSummary" class="form-label fw-medium">Summary <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   id="contentSummary"
+                                   th:field="*{summary}"
+                                   class="form-control"
+                                   placeholder="Short one-line summary shown on cards"
+                                   required/>
                         </div>
 
                         <!-- Category -->
                         <div class="mb-4">
-                            <label for="contentCategory" class="form-label fw-medium">Category</label>
-                            <select id="contentCategory" th:field="*{category}"
-                                    th:class="${#fields.hasErrors('category')} ? 'form-select is-invalid' : 'form-select'"
-                                    required>
+                            <label for="contentCategory" class="form-label fw-medium">Category <span class="text-danger">*</span></label>
+                            <select id="contentCategory" th:field="*{category}" class="form-select" required>
                                 <option value="">Select a category...</option>
                                 <option value="password-security">Password Security</option>
                                 <option value="phishing">Phishing Attacks</option>
@@ -76,22 +72,18 @@
                                 <option value="data-privacy">Data Privacy</option>
                                 <option value="account-security">Account Security</option>
                             </select>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
-                                 th:errors="*{category}">Category is required.</div>
                         </div>
 
                         <!-- Body -->
                         <div class="mb-4">
-                            <label for="contentBody" class="form-label fw-medium">Content Body</label>
+                            <label for="contentBody" class="form-label fw-medium">Content Body <span class="text-danger">*</span></label>
                             <textarea id="contentBody"
                                       th:field="*{body}"
-                                      th:class="${#fields.hasErrors('body')} ? 'form-control is-invalid' : 'form-control'"
-                                      rows="14"
-                                      placeholder="Write the full article content (HTML supported)..."
+                                      class="form-control"
+                                      rows="12"
+                                      placeholder="Full article content (HTML supported)..."
                                       required></textarea>
                             <div class="form-text">HTML tags are supported for formatting.</div>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('body')}"
-                                 th:errors="*{body}">Content body is required.</div>
                         </div>
 
                         <!-- Author -->
@@ -101,6 +93,31 @@
                                    th:field="*{author}"
                                    class="form-control"
                                    placeholder="Admin"/>
+                        </div>
+
+                        <!-- Optional fields -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <label for="contentIcon" class="form-label fw-medium small">Icon (Bootstrap Icons)</label>
+                                <input type="text" id="contentIcon"
+                                       th:field="*{icon}"
+                                       class="form-control form-control-sm"
+                                       placeholder="bi-shield-lock"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="contentColor" class="form-label fw-medium small">Accent Color</label>
+                                <input type="text" id="contentColor"
+                                       th:field="*{accentColor}"
+                                       class="form-control form-control-sm"
+                                       placeholder="#0d6efd"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="contentToolHref" class="form-label fw-medium small">Tool Link</label>
+                                <input type="text" id="contentToolHref"
+                                       th:field="*{toolHref}"
+                                       class="form-control form-control-sm"
+                                       placeholder="/tools/password"/>
+                            </div>
                         </div>
 
                         <!-- Actions -->
@@ -117,7 +134,7 @@
             </div>
         </div>
 
-        <!-- Sidebar tips -->
+        <!-- Tips -->
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-transparent py-3">
@@ -130,14 +147,15 @@
                         <li class="mb-2">Use simple, non-technical language.</li>
                         <li class="mb-2">Add real-life examples for clarity.</li>
                         <li class="mb-2">Keep the title under 100 characters.</li>
+                        <li class="mb-2">The summary appears on awareness cards.</li>
                         <li class="mb-2">Include "Do &amp; Don't" tips where possible.</li>
                         <li>Link each article to a relevant tool.</li>
                     </ul>
                 </div>
             </div>
         </div>
-
     </div>
+
 </main>
 </body>
 </html>

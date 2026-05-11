@@ -16,5 +16,5 @@ public class SecureMeApplication {
     public RestTemplate restTemplate() {
         return new RestTemplate();
     }
-    // passwordEncoder goes in SecurityConfig.java — NOT here
+
 }

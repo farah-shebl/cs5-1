@@ -13,13 +13,6 @@
 <body>
 <main>
 
-    <!-- ================================================================
-         ADMIN: MANAGE USERS
-         Dynamic: ${users}       → Page<User>
-                  ${totalPages}  → int
-                  ${currentPage} → int
-         ================================================================ -->
-
     <div class="admin-page-header mb-4">
         <h4 class="fw-bold mb-1">
             <i class="bi bi-people me-2 text-warning"></i>Manage Users
@@ -64,7 +57,6 @@
                         <th class="ps-4">User</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Tool Runs</th>
                         <th class="pe-4 text-end">Actions</th>
                     </tr>
                     </thead>
@@ -82,7 +74,6 @@
                             <span th:class="'badge ' + (${user.role == 'ADMIN'} ? 'bg-warning' : 'bg-secondary')"
                                   th:text="${user.role}">USER</span>
                         </td>
-                        <td class="text-muted" th:text="${user.toolRunCount ?: 0}">0</td>
                         <td class="pe-4 text-end">
                             <!-- Promote/demote role -->
                             <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="d-inline">
@@ -103,7 +94,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(users)}">
-                        <td colspan="5" class="text-center py-5 text-muted">No users found.</td>
+                        <td colspan="4" class="text-center py-5 text-muted">No users found.</td>
                     </tr>
                     </tbody>
                 </table>

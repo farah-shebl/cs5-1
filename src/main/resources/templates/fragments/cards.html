@@ -70,10 +70,12 @@
         th:text="${entry.inputData}">user@example.com</td>
     <td>
         <!-- Inline badge — level from result JSON -->
-        <span th:class="'badge ' +
-            (${entry.riskLevel == 'SAFE'} ? 'bg-success' :
-             ${entry.riskLevel == 'LOW'} ? 'bg-info' :
-             ${entry.riskLevel == 'MEDIUM'} ? 'bg-warning text-dark' : 'bg-danger')"
+        <span th:class="${'badge ' +
+            (entry.riskLevel == 'SAFE'       ? 'bg-success' :
+             entry.riskLevel == 'LOW'        ? 'bg-info' :
+             entry.riskLevel == 'MEDIUM'     ? 'bg-warning text-dark' :
+             entry.riskLevel == 'STRONG'     ? 'bg-success' :
+             entry.riskLevel == 'SUSPICIOUS' ? 'bg-warning text-dark' : 'bg-danger')}"
               th:text="${entry.riskLevel}">SAFE</span>
     </td>
     <td class="text-muted small"
@@ -112,7 +114,6 @@
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 <form id="deleteForm" method="post">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-trash me-1"></i>Delete
                     </button>

@@ -59,16 +59,15 @@
                         </thead>
                         <tbody>
                         <!-- Dynamic rows from historyList -->
-                        <tr th:each="entry : ${historyList}">
+                        <th:block th:each="entry : ${historyList}">
                             <th:block th:replace="~{fragments/cards :: historyRow(entry=${entry})}"/>
-                        </tr>
-
+                        </th:block>
                         <!-- Empty state row -->
                         <tr th:if="${#lists.isEmpty(historyList)}">
                             <td colspan="5" class="text-center py-6 text-muted">
                                 <i class="bi bi-inbox fs-2 d-block mb-2"></i>
                                 No history yet.
-                                <a th:href="@{/tools}">Run a tool</a> to start building your history.
+                                <a th:href="@{/home}">Run a tool</a> to start building your history.
                             </td>
                         </tr>
                         </tbody>

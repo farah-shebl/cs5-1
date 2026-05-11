@@ -17,8 +17,11 @@ public class RegistrationDTO {
         private String password;
 
         @NotBlank
-        @Size(max = 50)
-        private String role = "USER";
+        @Size(min = 8, max = 255)
+        private String confirmPassword;
+
+
+        private String role;
 
 
         public String getName() {
@@ -26,7 +29,7 @@ public class RegistrationDTO {
         }
 
         public void setName(String name) {
-            this.name = name.replaceAll(" ", "");
+            this.name = name;
         }
 
         public String getEmail() {
@@ -34,7 +37,7 @@ public class RegistrationDTO {
         }
 
         public void setEmail(String email) {
-            this.email = email.replaceAll(" ", "");
+            this.email = email;
         }
 
         public String getPassword() {
@@ -45,8 +48,18 @@ public class RegistrationDTO {
             this.password = password.replaceAll(" ", "");
         }
 
+        public String getConfirmPassword() {
+            return confirmPassword;
+        }
+
+        public void setConfirmPassword(String confirmPassword) { this.confirmPassword = confirmPassword.replaceAll(" ", ""); }
+
         public String getRole() {
             return role;
+        }
+
+        public void setRole(String role) {
+                this.role = role.replaceAll(" ", "");
         }
 
 }

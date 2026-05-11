@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;   //needed for /history/{id}
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -52,5 +53,30 @@ public class HistoryController {
         model.addAttribute("user",         user);
 
         return "history";
+    }
+
+
+    // /history/{id} but the route did not exist, causing a 404 on every click.
+    @GetMapping("/history/{id}")
+    public String showHistoryDetail(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model) {
+
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        java.util.Optional<ToolResult> entry = toolResultRepository.findById(id);
+
+        // Security: only let the owner view their own result
+        if (entry.isEmpty() || !entry.get().getUser().getId().equals(user.getId())) {
+            return "redirect:/history";
+        }
+
+        model.addAttribute("entry", entry.get());
+        model.addAttribute("user",  user);
+        return "history-detail";
     }
 }

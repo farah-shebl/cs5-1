@@ -15,7 +15,7 @@
 
     <!-- ================================================================
          REGISTER PAGE
-         Dynamic: ${registerForm} → bound to RegisterDto in controller
+         Dynamic: ${regDto} → bound to RegisterDto in controller
                   ${errors} → BindingResult field errors
          ================================================================ -->
     <div class="auth-container">
@@ -56,7 +56,7 @@
                      th:field binds to each DTO field
                      th:errors shows validation messages per field
                 -->
-                <form th:action="@{/register}" th:object="${registerForm}" method="post" class="needs-validation" novalidate>
+                <form th:action="@{/register}" th:object="${regDto}" method="post" class="needs-validation" novalidate>
 
                     <!-- Full name -->
                     <div class="mb-3">
@@ -134,16 +134,16 @@
                         </div>
                     </div>
 
-                    <!-- Terms -->
-                    <div class="form-check mb-4">
-                        <input class="form-check-input" type="checkbox" id="terms" required/>
-                        <label class="form-check-label small" for="terms">
-                            I agree to the
-                            <a th:href="@{/pages/terms}" target="_blank">Terms of Use</a>
-                            and
-                            <a th:href="@{/pages/privacy}" target="_blank">Privacy Policy</a>
-                        </label>
-                    </div>
+<!--                    &lt;!&ndash; Terms &ndash;&gt;-->
+<!--                    <div class="form-check mb-4">-->
+<!--                        <input class="form-check-input" type="checkbox" id="terms" required/>-->
+<!--                        <label class="form-check-label small" for="terms">-->
+<!--                            I agree to the-->
+<!--                            <a th:href="@{/pages/terms}" target="_blank">Terms of Use</a>-->
+<!--                            and-->
+<!--                            <a th:href="@{/pages/privacy}" target="_blank">Privacy Policy</a>-->
+<!--                        </label>-->
+<!--                    </div>-->
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">
                         <i class="bi bi-person-plus me-2"></i>Create Account
