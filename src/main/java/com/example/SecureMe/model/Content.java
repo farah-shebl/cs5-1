@@ -9,7 +9,7 @@ public class Content {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    //lazem yb2a feh title 34an MYSQL t2dr t3ml save(nullable=false)
     @Column(nullable = false)
     private String title;
 
@@ -18,19 +18,19 @@ public class Content {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String summary;
-
+   //used for fliteration law bdor 3la content mo3een
     @Column(nullable = false)
     private String category;
 
     @Column(nullable = false)
     private String author;
-
-    private String accentColor;
+   //dol 34an el UI y3ni msln toolhref deh bt3ml link m3 el tool
+    private String accentColor; //color of card
     private String icon;
     private String toolHref;
 
     public Content() {}
-
+    //The getter 34an Thymeleaf reading the data,
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getBody() { return body; }
@@ -40,7 +40,7 @@ public class Content {
     public String getAccentColor() { return accentColor; }
     public String getIcon() { return icon; }
     public String getToolHref() { return toolHref; }
-
+   //the setter 34an JPA yktb the data feeh object
     public void setId(Long id) { this.id = id; }
     public void setTitle(String title) { this.title = title; }
     public void setBody(String body) { this.body = body; }

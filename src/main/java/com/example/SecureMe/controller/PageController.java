@@ -1,5 +1,4 @@
 package com.example.SecureMe.controller;
-
 import com.example.SecureMe.model.Content;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.service.ContentService;
@@ -24,18 +23,12 @@ public class PageController {
     // byb3at featuredTopics → btzhar fe section el awareness fel home page
     @GetMapping({"/home", "/"})
     public String home(HttpSession session, Model model) {
-
-        //User user = (User) session.getAttribute("user");
-
-        //if (user == null) {
-          //  return "redirect:/login";
-        //}
+       // User user = (User) session.getAttribute("user");
+       // if (user == null) {return "redirect:/login";}
 
         List<Content> featuredTopics = contentService.getFeaturedContent();
-
         model.addAttribute("featuredTopics", featuredTopics);
         //model.addAttribute("user", user);
-
         return "home";
     }
 
@@ -48,11 +41,8 @@ public class PageController {
             HttpSession session,
             Model model) {
 
-        //User user = (User) session.getAttribute("user");
-
-        //if (user == null) {
-          //  return "redirect:/login";
-        //}
+       // User user = (User) session.getAttribute("user");
+        //if (user == null) {return "redirect:/login";}
 
         // law fe category filter mtfa3al → hat articles bta3et el category دي بس
         // law mafesh filter → hat kol el articles
@@ -69,7 +59,7 @@ public class PageController {
 
         model.addAttribute("topics", topics);
         model.addAttribute("categories", categories);
-        //model.addAttribute("user", user);
+       // model.addAttribute("user", user);
         model.addAttribute("category", category);
 
         return "awareness/index";
@@ -83,13 +73,8 @@ public class PageController {
             @PathVariable Long id,
             HttpSession session,
             Model model) {
-
-        //User user = (User) session.getAttribute("user");
-
-        //if (user == null) {
-          //  return "redirect:/login";
-        //}
-
+       // User user = (User) session.getAttribute("user");
+       // if (user == null) {return "redirect:/login";}
         Content topic = contentService.getContentById(id);
 
         if (topic == null) {
@@ -105,10 +90,9 @@ public class PageController {
                 .filter(c -> !c.getId().equals(id))
                 .limit(4)
                 .toList();
-
         model.addAttribute("topic", topic);
         model.addAttribute("relatedTopics", relatedTopics);
-        //model.addAttribute("user", user);
+       // model.addAttribute("user", user);
 
         return "awareness/topic";
     }
