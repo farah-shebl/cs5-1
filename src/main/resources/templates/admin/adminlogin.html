@@ -1,10 +1,126 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/auth :: authLayout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Admin Login — SecureMe</title>
+    <styles></styles>
 </head>
 <body>
+<main>
 
+    <!-- ================================================================
+         ADMIN LOGIN PAGE
+         Dynamic: ${error}  → show error message from AdminController
+         POST /admin/login  → AdminController.loginAdmin()
+         Fields: email, password (bound to AdminLoginDTO)
+         ================================================================ -->
+
+    <div class="auth-container">
+
+        <!-- Left panel — branding -->
+        <div class="auth-brand-panel d-none d-lg-flex">
+            <div class="auth-brand-content">
+                <div class="auth-brand-logo mb-4">
+                    <i class="bi bi-shield-fill-gear fs-1 text-warning"></i>
+                    <span class="h3 ms-2 fw-bold text-white">Admin <strong>Panel</strong></span>
+                </div>
+                <h2 class="text-white fw-bold mb-3">Restricted Access</h2>
+                <p class="text-white-50">
+                    This area is reserved for platform administrators only.
+                    Unauthorised access attempts are logged.
+                </p>
+                <div class="auth-features mt-5">
+                    <div class="auth-feature-item"
+                         th:each="f : ${ {'User Management','Content Control','Usage Analytics','High-Risk Monitoring'} }">
+                        <i class="bi bi-shield-check text-warning me-2"></i>
+                        <span class="text-white-75" th:text="${f}">Feature</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right panel — form -->
+        <div class="auth-form-panel">
+            <div class="auth-form-box">
+
+                <!-- Mobile logo -->
+                <div class="text-center mb-4 d-lg-none">
+                    <i class="bi bi-shield-fill-gear text-warning fs-2 me-2"></i>
+                    <span class="h4 fw-bold">Admin <strong>Panel</strong></span>
+                </div>
+
+                <h4 class="fw-bold mb-1">Administrator Sign In</h4>
+                <p class="text-muted small mb-4">Enter your admin credentials to continue</p>
+
+                <!-- Error message -->
+                <div th:if="${error}"
+                     class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Invalid email or password!</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form th:action="@{/admin/login}" method="post" class="needs-validation" novalidate>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-medium">Admin Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   class="form-control"
+                                   placeholder="admin@secureme.com"
+                                   autocomplete="email"
+                                   required/>
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-medium">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   class="form-control"
+                                   placeholder="••••••••"
+                                   autocomplete="current-password"
+                                   required/>
+                            <button class="btn btn-outline-secondary" type="button"
+                                    id="togglePassword" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                            <div class="invalid-feedback">Password is required.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 py-2 fw-medium text-dark">
+                        <i class="bi bi-shield-lock me-2"></i>Sign In as Admin
+                    </button>
+                </form>
+
+                <hr class="my-4"/>
+
+                <p class="text-center text-muted small mb-0">
+                    <a th:href="@{/login}" class="fw-medium">
+                        <i class="bi bi-arrow-left me-1"></i>Back to regular login
+                    </a>
+                </p>
+
+            </div><!-- /auth-form-box -->
+        </div><!-- /auth-form-panel -->
+    </div><!-- /auth-container -->
+
+    <script th:src="@{/js/auth.js}"></script>
+</main>
 </body>
 </html>

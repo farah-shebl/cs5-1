@@ -24,6 +24,7 @@ public class AuthController {
         this.userService = userService;
     }
 
+
     //show registration page
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
@@ -41,7 +42,6 @@ public class AuthController {
         if (bindingResult.hasErrors()) {
             return "register";
         }
-        System.out.println(bindingResult.getAllErrors());
         User user = userService.createUser(regDto);
         if (user == null) {
             bindingResult.rejectValue("email", "duplicate", "Email already exists!");
