@@ -5,12 +5,16 @@ import com.example.SecureMe.DTO.LoginDTO;
 import com.example.SecureMe.DTO.RegistrationDTO;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.service.UserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
@@ -21,31 +25,43 @@ public class AuthController {
         this.userService = userService;
     }
 
+
     //show registration page
     @GetMapping("/register")
-    public String showRegisterForm() {
+    public String showRegisterForm(Model model) {
+        model.addAttribute("regDto", new RegistrationDTO());
         return "register";
     }
 
 
     //process registration
-    @PostMapping("/register") //add to sesh
-    public String registerUser(@ModelAttribute RegistrationDTO regDto, Model model, HttpSession session) {
-        User user = userService.createUser(regDto);
-        if(user == null) {
-            model.addAttribute("error", "Email already exists!");
+    @PostMapping("/register")
+    public String registerUser(@Valid @ModelAttribute("regDto") RegistrationDTO regDto, BindingResult bindingResult, Model model, HttpSession session) {
+        if (bindingResult.hasErrors()) {
             return "register";
         }
-        else {
+        User user = userService.createUser(regDto);
+        if (user == null) {
+            model.addAttribute("error", "Email already exists or password not confirmed!");
+            return "register";
+        } else {
             session.setAttribute("user", user);
-            return "redirect:/home";
+            return "redirect:/";
         }
     }
 
 
     //show login page
     @GetMapping("/login")
-    public String showLoginForm() {
+    public String showLoginForm(Model model, @RequestParam(required = false) String error, @RequestParam(required = false) String logout) {
+        if (error != null) {
+            model.addAttribute("loginError", true);
+        }
+
+        if (logout != null) {
+            model.addAttribute("logoutSuccess", true);
+        }
+
         return "login";
     }
 
@@ -54,41 +70,18 @@ public class AuthController {
     @PostMapping("/login")
     public String loginUser(@ModelAttribute LoginDTO loginDto, Model model, HttpSession session) {
         User user = userService.loginUser(loginDto);
-        if(user == null) {
-            model.addAttribute("error", "Invalid email or password!");
+        if (user == null) {
+            model.addAttribute("loginError", true);
             return "login";
-        } else {
-            session.setAttribute("user", user);
-            return "redirect:/home";
         }
+        session.setAttribute("user", user);
+        return "redirect:/";
     }
 
     //log user out
     @GetMapping("/logout")
     public String logoutUser(HttpSession session) {
         session.invalidate();
-        return"redirect:/login";
+        return "redirect:/login";
     }
-
-// -----------------------------------------------------------------------------------------------------------
-    //i feel like this belongs to either a separate AdminAuthController or the existing AdminController
-
-    //show admin login page
-    @GetMapping("/admin/login")
-    public String showAdminLoginForm() { return "adminLogin"; }
-
-    //process admin login
-    @PostMapping("/admin/login")
-    public String loginAdmin(@ModelAttribute AdminLoginDTO adminDto, Model model, HttpSession session) {
-        User admin = userService.loginAdmin(adminDto);
-        if(admin == null) {
-            model.addAttribute("error", "Invalid email or password!");
-            return "/admin/login";
-        } else {
-            session.setAttribute("admin", admin);
-            return "redirect:/admin/home";
-        }
-
-    }
-
 }

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout(
+          title=~{::title},
+          content=~{::main},
+          pageStyles=~{::styles},
+          pageScripts=~{})}">
+
+<head>
+    <title>History Detail — SecureMe</title>
+    <styles></styles>
+</head>
+<body>
+<main>
+
+    <th:block th:replace="~{fragments/cards :: pageHeader(
+    title='History Detail',
+    subtitle='Full result for this tool run.',
+    icon='bi-clock-history')}"/>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-semibold mb-0">
+                            <span class="badge bg-secondary me-2" th:text="${entry.toolName}">Tool</span>
+                            Result
+                        </h5>
+                        <span th:class="${'badge fs-6 ' +
+                            (entry.riskLevel == 'SAFE'       ? 'bg-success' :
+                             entry.riskLevel == 'LOW'        ? 'bg-info' :
+                             entry.riskLevel == 'MEDIUM'     ? 'bg-warning text-dark' :
+                             entry.riskLevel == 'STRONG'     ? 'bg-success' :
+                             entry.riskLevel == 'SUSPICIOUS' ? 'bg-warning text-dark' : 'bg-danger')}"
+                              th:text="${entry.riskLevel}">LEVEL</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3 text-muted">Tool</dt>
+                            <dd class="col-sm-9" th:text="${#strings.capitalize(entry.toolName)}">Password</dd>
+
+                            <dt class="col-sm-3 text-muted">Input</dt>
+                            <dd class="col-sm-9 font-monospace" th:text="${entry.inputData}">—</dd>
+
+                            <dt class="col-sm-3 text-muted">Date</dt>
+                            <dd class="col-sm-9"
+                                th:text="${#temporals.format(entry.createdAt, 'dd MMM yyyy, HH:mm')}">—</dd>
+
+                            <dt class="col-sm-3 text-muted">Raw Result</dt>
+                            <dd class="col-sm-9">
+                                <pre class="bg-light p-3 rounded small" style="white-space:pre-wrap;word-break:break-all;"
+                                     th:text="${entry.result}">—</pre>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a th:href="@{/history}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-left me-1"></i>Back to History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
