@@ -5,6 +5,7 @@ public class RegistrationDTO {
 
         @NotBlank(message = "Name is required!")
         @Size(min = 3, max = 255, message="Name should be at least 3 characters long!")
+        @Pattern(regexp = "^[a-zA-Z ]+$", message="Invalid name format!")
         private String name;
 
         @NotBlank(message = "Email is required!")

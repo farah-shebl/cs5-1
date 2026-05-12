@@ -21,7 +21,7 @@ public class UpdateProfileDTO {
     }
 
     public void setName(String name) {
-        this.name = name.replaceAll(" ", "");
+        this.name = name;
     }
 
     public String getEmail() {

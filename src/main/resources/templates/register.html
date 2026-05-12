@@ -13,11 +13,7 @@
 <body>
 <main>
 
-    <!-- ================================================================
-         REGISTER PAGE
-         Dynamic: ${regDto} → bound to RegisterDto in controller
-                  ${errors} → BindingResult field errors
-         ================================================================ -->
+    <!-- REGISTER PAGE -->
     <div class="auth-container">
 
         <!-- Left brand panel -->
@@ -48,10 +44,9 @@
                 <p class="text-muted small mb-4">Fill in the details below to get started</p>
 
                 <!-- REGISTER FORM
-                     th:object binds to RegisterDto (DTO from model)
                      th:field binds to each DTO field
-                     th:errors shows validation messages per field
-                -->
+                     th:errors shows validation messages per field -->
+
                 <form th:action="@{/register}" th:object="${regDto}" method="post" class="needs-validation" novalidate>
 
                     <!-- Full name -->
