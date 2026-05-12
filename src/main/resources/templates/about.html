@@ -42,7 +42,7 @@
                 <h2 class="h3 fw-bold mt-2 mb-3">Cybersecurity for Everyone</h2>
                 <p class="text-muted mb-3">
                     SecureMe was built with one belief: cybersecurity awareness shouldn't require a technical degree.
-                    Everyday people face real digital threats — phishing emails, weak passwords, data breaches —
+                    Everyday people face real digital threats like phishing emails, weak passwords, data breaches
                     and they deserve practical tools to protect themselves.
                 </p>
                 <p class="text-muted mb-4">
@@ -50,10 +50,10 @@
                     Our philosophy is simple: <em>Learn → Try → Understand → Improve.</em>
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a th:href="@{/tools}" class="btn btn-primary">
+                    <a class="btn btn-primary">
                         <i class="bi bi-tools me-2"></i>Try the Tools
                     </a>
-                    <a th:href="@{/awareness}" class="btn btn-outline-secondary">
+                    <a class="btn btn-outline-secondary">
                         <i class="bi bi-book me-2"></i>Browse Topics
                     </a>
                 </div>
@@ -89,7 +89,9 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="about-component-card p-4 rounded-3 h-100 text-center">
-                        <div class="about-icon mb-3 text-warning"><i class="bi bi-book-open-fill fs-2"></i></div>
+                        <div class="about-icon mb-3" style="color: #f0b429;">
+                            <i class="bi bi-book-open-fill fs-1"></i>
+                        </div>
                         <h6 class="fw-bold mb-2">Awareness Section</h6>
                         <p class="text-muted small mb-0">
                             Six core topics covering real-life cybersecurity threats with simple explanations,
@@ -100,18 +102,19 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="about-component-card p-4 rounded-3 h-100 text-center">
-                        <div class="about-icon mb-3 text-info"><i class="bi bi-tools fs-2"></i></div>
+                        <div class="about-icon mb-3 text-info"></div>
                         <h6 class="fw-bold mb-2">Interactive Tools</h6>
                         <p class="text-muted small mb-0">
-                            Four security tools — Password Analyzer, Link Checker, Email Detector,
-                            and Breach Checker — that let you apply what you learned.
+                            Four security tools: Password Analyzer, Link Checker, Email Detector,
+                            and Breach Checker that let you apply what you learned.
                         </p>
+
                     </div>
                 </div>
 
                 <div class="col-md-6 col-lg-3">
                     <div class="about-component-card p-4 rounded-3 h-100 text-center">
-                        <div class="about-icon mb-3 text-success"><i class="bi bi-clock-history fs-2"></i></div>
+                        <div class="about-icon mb-3 text-success"></div>
                         <h6 class="fw-bold mb-2">Activity History</h6>
                         <p class="text-muted small mb-0">
                             Every tool run is saved to your personal history so you can
@@ -122,14 +125,17 @@
 
                 <div class="col-md-6 col-lg-3">
                     <div class="about-component-card p-4 rounded-3 h-100 text-center">
-                        <div class="about-icon mb-3 text-danger"><i class="bi bi-shield-fill-gear fs-2"></i></div>
+                        <div class="about-icon mb-3" style="color: #f05252;">
+                            <i class="bi bi-shield-fill-gear fs-1"></i>
+                        </div>
                         <h6 class="fw-bold mb-2">Admin Panel</h6>
                         <p class="text-muted small mb-0">
-                            A dedicated admin panel for managing awareness content,
-                            users, and platform analytics.
+                            A dedicated admin panel for managing awareness content and
+                            users.
                         </p>
                     </div>
                 </div>
+
 
             </div>
         </div>
@@ -205,7 +211,7 @@
                             <li class="mb-2"><i class="bi bi-check2 me-2 text-info"></i>Organized resources</li>
                             <li><i class="bi bi-check2 me-2 text-info"></i>From basics to advanced</li>
                         </ul>
-                        <a th:href="@{/go/securehub}" class="btn btn-info btn-sm w-100" target="_blank">
+                        <a href="http://localhost/securehub/homepage.php" class="btn btn-info btn-sm w-100" target="_blank">
                             <i class="bi bi-arrow-right me-2"></i>Explore SecureHub
                         </a>
                     </div>
