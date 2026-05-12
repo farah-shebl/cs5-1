@@ -13,15 +13,12 @@ public class LoginDTO {
     @Size(min = 8, max = 255)
     private String password;
 
-    private String role;
-
-
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
-        this.email = email.replaceAll(" ", "");
+        this.email = email;
     }
 
     public String getPassword() {
@@ -30,14 +27,6 @@ public class LoginDTO {
 
     public void setPassword(String password) {
         this.password = password.replaceAll(" ", "");
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role.replaceAll(" ", "");
     }
 
 }

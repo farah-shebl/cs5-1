@@ -98,15 +98,15 @@
   /* ============================================================
      4. BOOTSTRAP FORM VALIDATION (HTML5 native)
      ============================================================ */
-  document.querySelectorAll('.needs-validation').forEach(form => {
-    form.addEventListener('submit', function (e) {
-      if (!this.checkValidity()) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      this.classList.add('was-validated');
-    });
-  });
+  // document.querySelectorAll('.needs-validation').forEach(form => {
+  //   form.addEventListener('submit', function (e) {
+  //     if (!this.checkValidity()) {
+  //       e.preventDefault();
+  //       e.stopPropagation();
+  //     }
+  //     this.classList.add('was-validated');
+  //   });
+  // });
 
   /* ============================================================
      5. AUTO-FOCUS first empty input on auth forms

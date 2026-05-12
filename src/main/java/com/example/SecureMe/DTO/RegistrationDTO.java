@@ -3,25 +3,22 @@ import jakarta.validation.constraints.*;
 
 public class RegistrationDTO {
 
-        @NotBlank
-        @Size(min = 3, max = 255)
+        @NotBlank(message = "Name is required!")
+        @Size(min = 3, max = 255, message="Name should be at least 3 characters long!")
         private String name;
 
-        @NotBlank
-        @Email
-        @Size(max = 255)
+        @NotBlank(message = "Email is required!")
+        @Email(message = "Invalid email format!")
+        @Size(max = 255, message = "Email should be at most 255 characters long!")
         private String email;
 
-        @NotBlank
-        @Size(min = 8, max = 255)
+        @NotBlank(message = "Password is required!")
+        @Size(min = 8, max = 255,message="Password should be at least 8 characters long!")
         private String password;
 
-        @NotBlank
-        @Size(min = 8, max = 255)
+        @NotBlank(message = "Must confirm password!")
+        @Size(min = 8, max = 255, message="Password should be at least 8 characters long!")
         private String confirmPassword;
-
-
-        private String role;
 
 
         public String getName() {
@@ -53,13 +50,5 @@ public class RegistrationDTO {
         }
 
         public void setConfirmPassword(String confirmPassword) { this.confirmPassword = confirmPassword.replaceAll(" ", ""); }
-
-        public String getRole() {
-            return role;
-        }
-
-        public void setRole(String role) {
-                this.role = role.replaceAll(" ", "");
-        }
 
 }

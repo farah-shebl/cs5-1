@@ -1,6 +1,5 @@
 package com.example.SecureMe.controller;
 
-import com.example.SecureMe.DTO.PasswordDTO;
 import com.example.SecureMe.DTO.UpdateProfileDTO;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.service.UserService;
@@ -11,6 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/profile")
@@ -24,9 +25,25 @@ public class ProfileController {
 
     //show profile
     @GetMapping("/view")
-    public String showUserProfile() { return "profile"; }
+    public String showUserProfile(HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if(user == null) {
+            return "redirect:/login";
+        }
+        return "profile";
+    }
 
-    //update profile
+    //show update profile page
+    @GetMapping("/update")
+    public String showUpdateProfilePage(HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if(user == null) {
+            return "redirect:/login";
+        }
+        return "edit-profile";
+    }
+
+    //process updating
     @PostMapping("/update")
     public String updateUserProfile (HttpSession session, @ModelAttribute UpdateProfileDTO updateDto, Model model) {
         User user = (User) session.getAttribute("user");
@@ -37,33 +54,13 @@ public class ProfileController {
         user = userService.updateProfile(updateDto, user);
         if(user == null) {
             model.addAttribute("error", "Email already in use!");
-            return "/profile/update";
+            return "edit-profile";
         }
         else {
             session.setAttribute("user", user);
-            return "/profile/view";
+            return "redirect:/profile/view";
         }
     }
-
-
-    //change pass
-    @PostMapping("/change-password")
-    public String changeUserPassword(HttpSession session, @ModelAttribute PasswordDTO passDto, Model model) {
-        User user = (User) session.getAttribute("user");
-        if(user == null) {
-            return "redirect:/login";
-        }
-        user = userService.changePassword(passDto, user);
-        if(user == null) {
-            model.addAttribute("error", "Invaild current password or new password!");
-            return "/profile/change-password";
-        } else {
-            session.setAttribute("user", user);
-            return "/profile/view";
-        }
-
-    }
-
 
     //delete account
     @PostMapping("/delete")

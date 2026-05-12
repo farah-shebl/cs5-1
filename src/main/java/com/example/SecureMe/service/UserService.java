@@ -41,7 +41,6 @@ public class UserService {
         Optional<User> oUser = userRepo.findByEmail(loginDto.getEmail());
         if(oUser.isPresent()) {
             User user = oUser.get();
-            //String hashedPassword = passwordEncoder.encode(loginDto.getPassword());
             boolean isMatched = passwordEncoder.matches(loginDto.getPassword(), user.getPassword());
 
             if(isMatched) {
@@ -61,7 +60,7 @@ public class UserService {
         user.setName(updateDto.getName());
 
         Optional<User> oUser = userRepo.findByEmail(updateDto.getEmail());
-        if(oUser.isPresent()) {
+        if (oUser.isPresent() && !oUser.get().getId().equals(user.getId())) {
             return null;
         } else
             user.setEmail(updateDto.getEmail());
@@ -69,51 +68,8 @@ public class UserService {
         return userRepo.save(user);
     }
 
-    public User changePassword(PasswordDTO passDto, User user) { //what if the user entered the currpass as the new pass as well?
-        String currPass = passDto.getCurrPassword();
-
-        boolean isMatched = passwordEncoder.matches(currPass, user.getPassword());
-        if(!isMatched) {
-            return null; //el pass ely lesa da5la doesnt match el pass ely fel db
-        } else {
-            String newPass = passDto.getNewPassword();
-            String confirmedPass = passDto.getConfirmedPassword();
-
-            if(newPass.equals(confirmedPass)) {
-                String hashedNewPass = passwordEncoder.encode(confirmedPass);
-                user.setPassword(hashedNewPass);
-            }
-            else {
-                return null; //new passwords do not match
-            }
-        }
-        return userRepo.save(user);
-    }
-
     public void deleteAccount(User user) {
         userRepo.delete(user);
-    }
-
-// -------------------------------------------------------------------------------------------------------------------
-
-    public User loginAdmin(AdminLoginDTO adminDto) {
-        Optional<User> oUser = userRepo.findByEmail(adminDto.getEmail());
-        if(oUser.isPresent()) {
-            User admin = oUser.get();
-            String hashedPassword = passwordEncoder.encode(adminDto.getPassword());
-            boolean isMatched = passwordEncoder.matches(adminDto.getPassword(), hashedPassword);
-
-            if(isMatched) {
-                return admin;
-            }
-            else {
-                return null;
-            }
-        }
-        else {
-            return null;
-        }
-
     }
 
 }

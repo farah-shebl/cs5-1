@@ -1,6 +1,5 @@
 package com.example.SecureMe.controller;
 
-import com.example.SecureMe.DTO.AdminLoginDTO;
 import com.example.SecureMe.DTO.LoginDTO;
 import com.example.SecureMe.DTO.RegistrationDTO;
 import com.example.SecureMe.model.User;
@@ -37,12 +36,15 @@ public class AuthController {
     //process registration
     @PostMapping("/register")
     public String registerUser(@Valid @ModelAttribute("regDto") RegistrationDTO regDto, BindingResult bindingResult, Model model, HttpSession session) {
+        if (!regDto.getPassword().equals(regDto.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "mismatch", "Passwords do not match!");
+        }
         if (bindingResult.hasErrors()) {
             return "register";
         }
         User user = userService.createUser(regDto);
         if (user == null) {
-            model.addAttribute("error", "Email already exists or password not confirmed!");
+            bindingResult.rejectValue("email", "duplicate", "Email already exists!");
             return "register";
         } else {
             session.setAttribute("user", user);
@@ -53,15 +55,7 @@ public class AuthController {
 
     //show login page
     @GetMapping("/login")
-    public String showLoginForm(Model model, @RequestParam(required = false) String error, @RequestParam(required = false) String logout) {
-        if (error != null) {
-            model.addAttribute("loginError", true);
-        }
-
-        if (logout != null) {
-            model.addAttribute("logoutSuccess", true);
-        }
-
+    public String showLoginForm(Model model) {
         return "login";
     }
 
@@ -82,6 +76,6 @@ public class AuthController {
     @GetMapping("/logout")
     public String logoutUser(HttpSession session) {
         session.invalidate();
-        return "redirect:/login";
+        return "redirect:/";
     }
 }
