@@ -149,13 +149,8 @@
 <body>
 <main>
 
-    <!--
-        PROFILE PAGE
-        ─────────────────────────────────────────────────────
-        Controller : ProfileController  GET  /profile/view
-        Session    : session.user  → User object
-        No model attrs needed — reads directly from session.user
-    -->
+    <!--  PROFILE PAGE
+        Session: session.user  >  User object -->
 
     <!-- ── Profile Hero ──────────────────────────────────────── -->
     <section class="profile-hero">
@@ -248,11 +243,6 @@
                                 </p>
                             </div>
 
-                            <!--
-                                DELETE ACCOUNT FORM
-                                POST /profile/delete — ProfileController.deleteUserAccount()
-                                userService.deleteAccount(user) → session.invalidate() → redirect:/home
-                            -->
                             <form th:action="@{/profile/delete}" method="post" id="deleteAccountForm">
                                 <button type="button"
                                         class="btn btn-outline-danger btn-sm"

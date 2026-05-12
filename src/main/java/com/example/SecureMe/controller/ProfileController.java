@@ -4,6 +4,7 @@ import com.example.SecureMe.DTO.UpdateProfileDTO;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.service.UserService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +50,11 @@ public class ProfileController {
         User user = (User) session.getAttribute("user");
         if(user == null) {
             return "redirect:/login";
+        }
+
+        if(!updateDto.getName().matches("^[a-zA-Z ]+$")) {
+            model.addAttribute("error", "Name can only contain letters and spaces!");
+            return "edit-profile";
         }
 
         user = userService.updateProfile(updateDto, user);

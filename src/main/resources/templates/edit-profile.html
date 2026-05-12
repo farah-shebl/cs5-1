@@ -62,24 +62,7 @@
 <body>
 <main>
 
-    <!--
-        EDIT PROFILE PAGE
-        ─────────────────────────────────────────────────────────
-        Controller  : ProfileController
-          GET  /profile/update  → showUpdateProfilePage()  → returns "edit-profile"
-          POST /profile/update  → updateUserProfile()
-            @ModelAttribute UpdateProfileDTO (fields: name, email)
-            model.addAttribute("error", "Email already in use!")  on conflict
-            On success → session.setAttribute("user", updated) + redirect:/profile/view
-
-        UpdateProfileDTO fields:
-          - name   (String, min=3, max=255)
-          - email  (String, @Email, max=255)
-
-        The controller binds the DTO using @ModelAttribute — no th:object binding
-        to a pre-populated object is passed; form uses plain name attributes.
-        Error is rendered via ${error} model attribute.
-    -->
+    <!-- EDIT PROFILE PAGE -->
 
     <!-- ── Page Header ───────────────────────────────────────── -->
     <section class="profile-edit-header">
@@ -111,8 +94,8 @@
         <div class="row justify-content-center">
             <div class="col-lg-6 col-md-8">
 
-                <!-- ── Error Alert ──────────────────────────────── -->
-                <!--
+                <!-- ── Error Alert ────────────────────────────────
+
                     Controller sets model.addAttribute("error", "...")
                     when email is already taken.
                 -->
@@ -133,16 +116,8 @@
                     <div class="card-body">
 
                         <!--
-                            EDIT PROFILE FORM
-                            ─────────────────────────────────────────────────────
-                            POST /profile/update
-                            @ModelAttribute UpdateProfileDTO:
-                              - name   → input name="name"
-                              - email  → input name="email"
-
                             Current values pre-filled from session.user.*
-                            (controller does not pass a DTO model attr for GET,
-                             so we read from session directly)
+                            (controller does not pass a DTO model attr for GET, so we read from session directly)
                         -->
                         <form th:action="@{/profile/update}"
                               method="post"
@@ -166,7 +141,7 @@
                                            placeholder="e.g. Jane Doe"
                                            autocomplete="name"
                                            minlength="3"
-                                           maxlength="100"
+                                           maxlength="255"
                                            required />
                                     <div class="invalid-feedback">
                                         Name must be at least 3 characters.

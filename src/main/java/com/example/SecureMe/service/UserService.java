@@ -24,10 +24,6 @@ public class UserService {
             return null;
         }
 
-        if (!regDto.getPassword().equals(regDto.getConfirmPassword())) {
-            return null;
-        }
-
         User user = new User();
         user.setEmail(regDto.getEmail());
         user.setName(regDto.getName());
