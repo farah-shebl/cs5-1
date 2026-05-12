@@ -41,7 +41,6 @@ public class UserService {
         Optional<User> oUser = userRepo.findByEmail(loginDto.getEmail());
         if(oUser.isPresent()) {
             User user = oUser.get();
-            //String hashedPassword = passwordEncoder.encode(loginDto.getPassword());
             boolean isMatched = passwordEncoder.matches(loginDto.getPassword(), user.getPassword());
 
             if(isMatched) {
@@ -69,51 +68,8 @@ public class UserService {
         return userRepo.save(user);
     }
 
-    public User changePassword(PasswordDTO passDto, User user) {
-        String currPassword = passDto.getCurrPassword();
-        String newPassword = passDto.getNewPassword();
-        String confirmPassword = passDto.getConfirmPassword();
-
-        if(!passwordEncoder.matches(currPassword, user.getPassword())) {
-            return null; //el pass ely lesa da5la doesnt match el pass ely fel db
-        }
-        if(passwordEncoder.matches(newPassword, user.getPassword())) {
-            return null; // newpass cannot = curr pass
-        }
-        if(newPassword.equals(confirmPassword)) {
-                String hashedNewPass = passwordEncoder.encode(newPassword);
-                user.setPassword(hashedNewPass);
-                return userRepo.save(user);
-        }
-        else
-            return null; //new passwords do not match
-
-    }
-
     public void deleteAccount(User user) {
         userRepo.delete(user);
-    }
-
-// -------------------------------------------------------------------------------------------------------------------
-
-    public User loginAdmin(AdminLoginDTO adminDto) {
-        Optional<User> oUser = userRepo.findByEmail(adminDto.getEmail());
-        if(oUser.isPresent()) {
-            User admin = oUser.get();
-            String hashedPassword = passwordEncoder.encode(adminDto.getPassword());
-            boolean isMatched = passwordEncoder.matches(adminDto.getPassword(), hashedPassword);
-
-            if(isMatched) {
-                return admin;
-            }
-            else {
-                return null;
-            }
-        }
-        else {
-            return null;
-        }
-
     }
 
 }

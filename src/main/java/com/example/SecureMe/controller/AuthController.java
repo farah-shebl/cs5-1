@@ -1,6 +1,5 @@
 package com.example.SecureMe.controller;
 
-import com.example.SecureMe.DTO.AdminLoginDTO;
 import com.example.SecureMe.DTO.LoginDTO;
 import com.example.SecureMe.DTO.RegistrationDTO;
 import com.example.SecureMe.model.User;
@@ -25,16 +24,6 @@ public class AuthController {
         this.userService = userService;
     }
 
-//    //show homepage
-//    @GetMapping("/home")
-//    public String showHome() { return "home"; }
-
-
-    //show about page
-    @GetMapping("/about")
-    public String showAbout() { return "about"; }
-
-
     //show registration page
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
@@ -46,16 +35,18 @@ public class AuthController {
     //process registration
     @PostMapping("/register")
     public String registerUser(@Valid @ModelAttribute("regDto") RegistrationDTO regDto, BindingResult bindingResult, Model model, HttpSession session) {
+        if (!regDto.getPassword().equals(regDto.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "mismatch", "Passwords do not match!");
+        }
         if (bindingResult.hasErrors()) {
             return "register";
         }
-
+        System.out.println(bindingResult.getAllErrors());
         User user = userService.createUser(regDto);
-        if(user == null) {
-            model.addAttribute("error", "Email already exists or password not confirmed!");
+        if (user == null) {
+            bindingResult.rejectValue("email", "duplicate", "Email already exists!");
             return "register";
-        }
-        else {
+        } else {
             session.setAttribute("user", user);
             return "redirect:/";
         }
@@ -64,15 +55,7 @@ public class AuthController {
 
     //show login page
     @GetMapping("/login")
-    public String showLoginForm(Model model, @RequestParam(required=false) String error, @RequestParam(required=false) String logout) {
-        if (error != null) {
-            model.addAttribute("loginError", true);
-        }
-
-        if (logout != null) {
-            model.addAttribute("logoutSuccess", true);
-        }
-
+    public String showLoginForm(Model model) {
         return "login";
     }
 
@@ -81,7 +64,7 @@ public class AuthController {
     @PostMapping("/login")
     public String loginUser(@ModelAttribute LoginDTO loginDto, Model model, HttpSession session) {
         User user = userService.loginUser(loginDto);
-        if(user == null) {
+        if (user == null) {
             model.addAttribute("loginError", true);
             return "login";
         }
@@ -93,28 +76,6 @@ public class AuthController {
     @GetMapping("/logout")
     public String logoutUser(HttpSession session) {
         session.invalidate();
-        return"redirect:/login";
+        return "redirect:/";
     }
-
-// -----------------------------------------------------------------------------------------------------------
-    //i feel like this belongs to either a separate AdminAuthController or the existing AdminController
-
-    //show admin login page
-    @GetMapping("/admin/login")
-    public String showAdminLoginForm() { return "adminLogin"; }
-
-    //process admin login
-    @PostMapping("/admin/login")
-    public String loginAdmin(@ModelAttribute AdminLoginDTO adminDto, Model model, HttpSession session) {
-        User admin = userService.loginAdmin(adminDto);
-        if(admin == null) {
-            model.addAttribute("error", "Invalid email or password!");
-            return "/admin/login";
-        } else {
-            session.setAttribute("admin", admin);
-            return "redirect:/admin/home";
-        }
-
-    }
-
 }

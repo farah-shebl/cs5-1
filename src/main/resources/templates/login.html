@@ -18,7 +18,6 @@
          LOGIN PAGE
          Dynamic: ${loginError} → show error if Spring Security rejects
                   ${logoutSuccess} → show message after logout
-                  th:action="@{/login}" → Spring Security handles POST
          ================================================================ -->
     <div class="auth-container">
 
@@ -33,12 +32,6 @@
                 <p class="text-white-50">
                     Log in to access your security dashboard, run tools, and review your history.
                 </p>
-<!--                <div class="auth-features mt-5">-->
-<!--                    <div class="auth-feature-item" th:each="f : ${ {'Password Analyzer','Link Checker','Email Detector','Breach Checker'} }">-->
-<!--                        <i class="bi bi-check-circle-fill text-success me-2"></i>-->
-<!--                        <span class="text-white-75" th:text="${f}">Feature</span>-->
-<!--                    </div>-->
-<!--                </div>-->
             </div>
         </div>
 
@@ -111,11 +104,6 @@
                         </div>
                     </div>
 
-<!--                    &lt;!&ndash; Remember me &ndash;&gt;-->
-<!--                    <div class="form-check mb-4">-->
-<!--                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me"/>-->
-<!--                        <label class="form-check-label small" for="rememberMe">Keep me signed in</label>-->
-<!--                    </div>-->
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-medium">
                         <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
