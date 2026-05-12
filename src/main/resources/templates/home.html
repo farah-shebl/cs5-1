@@ -34,14 +34,14 @@
 
             <p class="hero-subtitle lead text-muted mx-auto mb-5" style="max-width:600px;">
                 SecureMe gives everyday users practical cybersecurity tools
-                and awareness guides — no technical background required.
+                and awareness guides, no technical background required.
             </p>
 
             <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
                 <a href="#tools" class="btn btn-primary btn-lg px-4">
                     <i class="bi bi-tools me-2"></i>Try the Tools
                 </a>
-                <a th:href="@{/awareness}" class="btn btn-outline-secondary btn-lg px-4">
+                <a href="#awareness-section" class="btn btn-outline-secondary btn-lg px-4">
                     <i class="bi bi-book me-2"></i>Start Learning
                 </a>
             </div>
@@ -50,18 +50,18 @@
             <div class="d-flex flex-wrap justify-content-center gap-3">
                 <div class="hero-stat-chip">
                     <i class="bi bi-people-fill text-primary me-2"></i>
-                    <!-- Dynamic: th:text="${stats.userCount} + '+ Users'" -->
                     <span>5,000+ Users</span>
                 </div>
                 <div class="hero-stat-chip">
                     <i class="bi bi-wrench text-success me-2"></i>
-                    <span>4 Security Tools</span>
+                    <span>Security Tools</span>
                 </div>
                 <div class="hero-stat-chip">
                     <i class="bi bi-book-half text-warning me-2"></i>
-                    <span>6 Awareness Topics</span>
+                    <span>Awareness Topics</span>
                 </div>
             </div>
+
 
         </div>
     </section>
@@ -74,7 +74,7 @@
             <div class="section-header text-center mb-5">
                 <span class="section-label">Interactive Tools</span>
                 <h2 class="h3 fw-bold">Test Your Security Right Now</h2>
-                <p class="text-muted">Practical tools you can use immediately — no signup required.</p>
+                <p class="text-muted">Practical tools you can use immediately, no signup required.</p>
             </div>
 
             <div class="row g-4">
@@ -131,7 +131,7 @@
          AWARENESS TOPICS SECTION
          Dynamic: th:each="topic : ${featuredTopics}" — inject from model
          ================================================================ -->
-    <section class="section-awareness py-6">
+    <section id="awareness-section" class="section-awareness py-6">
         <div class="container">
 
             <div class="section-header text-center mb-5">
@@ -197,7 +197,7 @@
                     SecureMe covers awareness. <strong class="text-white">SecureHub</strong>
                     takes you into structured cybersecurity education.
                 </p>
-                <a th:href="@{/go/securehub}" class="btn btn-info btn-lg" target="_blank">
+                <a href="http://localhost/securehub/homepage.php" class="btn btn-info btn-lg" target="_blank">
                     <i class="bi bi-arrow-right me-2"></i>Learn Cybersecurity on SecureHub
                 </a>
             </div>
