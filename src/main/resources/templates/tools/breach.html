@@ -72,8 +72,8 @@
 
                 <div class="mt-3 text-center">
                     <small class="text-muted">
-                        Learn about <a th:href="@{/awareness/data-privacy}">Data Privacy</a>
-                        and <a th:href="@{/awareness/account-security}">Account Security</a>
+                        Learn about <a href="http://localhost:8080/awareness/6">Data Privacy</a>
+                        and <a href="http://localhost:8080/awareness/7">Account Security</a>
                     </small>
                 </div>
             </div>
@@ -81,12 +81,23 @@
             <!-- ── Result ── -->
             <div class="col-lg-6" th:if="${result}">
                 <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-transparent py-3">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
                         <h5 class="fw-semibold mb-0">
                             <i class="bi bi-database me-2 text-secondary"></i>Breach Check Result
                         </h5>
+                        <th:block th:replace="~{fragments/cards :: resultBadge(level=${result.level})}"/>
                     </div>
                     <div class="card-body p-4">
+
+                        <!-- Invalid input result -->
+                        <div th:if="${result.level == 'INVALID'}" class="text-center py-3">
+                            <i class="bi bi-exclamation-circle-fill text-warning" style="font-size:4rem;"></i>
+                            <h5 class="fw-bold mt-3 text-warning">Invalid Input</h5>
+                            <div class="alert alert-warning border-0 mt-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Please enter a valid email address or username (at least 3 characters).
+                            </div>
+                        </div>
 
                         <!-- Safe result -->
                         <div th:if="${result.level == 'SAFE'}" class="text-center py-3">
@@ -103,7 +114,7 @@
                         </div>
 
                         <!-- Breached result -->
-                        <div th:if="${result.level != 'SAFE'}">
+                        <div th:if="${result.level == 'HIGH'}">
                             <div class="text-center py-3">
                                 <i class="bi bi-shield-fill-exclamation text-danger" style="font-size:4rem;"></i>
                                 <h5 class="fw-bold mt-3 text-danger">Breach Detected!</h5>

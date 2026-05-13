@@ -13,13 +13,6 @@
 <body>
 <main>
 
-    <!-- ================================================================
-         ADMIN LOGIN PAGE
-         Dynamic: ${error}  → show error message from AdminController
-         POST /admin/login  → AdminController.loginAdmin()
-         Fields: email, password (bound to AdminLoginDTO)
-         ================================================================ -->
-
     <div class="auth-container">
 
         <!-- Left panel — branding -->
@@ -36,13 +29,13 @@
                 </p>
                 <div class="auth-features mt-5">
                     <div class="auth-feature-item"
-                         th:each="f : ${ {'User Management','Content Control','Usage Analytics','High-Risk Monitoring'} }">
+                         th:each="f : ${ {'User Management', 'Content Control', 'High-Risk Monitoring'} }">
                         <i class="bi bi-shield-check text-warning me-2"></i>
                         <span class="text-white-75" th:text="${f}">Feature</span>
                     </div>
                 </div>
-            </div>
-        </div>
+            </div><!-- /auth-brand-content -->
+        </div><!-- /auth-brand-panel -->
 
         <!-- Right panel — form -->
         <div class="auth-form-panel">

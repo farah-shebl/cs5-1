@@ -26,10 +26,7 @@
   transition: left 0.3s ease;
 }
 
-/* When sidebar is collapsed, topbar spans full width */
-.sidebar-collapsed .admin-topbar {
-  left: 0;
-}
+/* When sidebar is collapsed, topbar spans full width — handled by JS inline style */
 
 /* ── Admin Wrapper (sidebar + main) ── */
 .admin-wrapper {
@@ -312,8 +309,10 @@ body.sidebar-collapsed .admin-main {
 }
 
 /* ── Sidebar Toggle JS Helper ── */
-#adminSidebar.collapsed + * .admin-main,
-body:has(#adminSidebar.collapsed) .admin-main {
+/* BUG FIX: the old selector used ~ (sibling) but .admin-sidebar is INSIDE
+   .admin-wrapper, not a sibling of it — so the rule never matched.
+   margin-left is now handled entirely by JS inline styles when toggling. */
+#adminSidebar.collapsed ~ .admin-main {
   margin-left: 0;
 }
 

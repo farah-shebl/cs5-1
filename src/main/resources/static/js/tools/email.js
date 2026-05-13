@@ -42,4 +42,18 @@
     });
   }
 
+  /* ── FIX: Re-enable button on browser back/forward cache restore.
+        When user hits browser Back after submitting, bfcache restores the
+        DOM with the button still disabled=true and showing "Analyzing...".
+        pageshow fires on bfcache restore (e.persisted === true) — reset it. ── */
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      const btn = form && form.querySelector('[type="submit"]');
+      if (btn) {
+        btn.innerHTML = '<i class="bi bi-search me-2"></i>Scan Email';
+        btn.disabled = false;
+      }
+    }
+  });
+
 })();
