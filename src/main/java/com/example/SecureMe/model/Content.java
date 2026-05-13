@@ -41,6 +41,7 @@ public class Content {
     public String getIcon() { return icon; }
     public String getToolHref() { return toolHref; }
 
+    public void setId(Long id) { this.id = id; }
     public void setTitle(String title) { this.title = title; }
     public void setBody(String body) { this.body = body; }
     public void setSummary(String summary) { this.summary = summary; }
