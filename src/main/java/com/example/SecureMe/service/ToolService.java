@@ -30,11 +30,8 @@ public class ToolService {
         Map<String, Object> pythonResponse = (Map<String, Object>)
                 restTemplate.postForObject(PYTHON_BASE + "/analyze-password", requestBody, Map.class);
 
-        // Python now returns exactly what HTML needs — no translation required
         String level    = (String)  pythonResponse.get("level");
         int    score    = (Integer) pythonResponse.get("score");
-
-        @SuppressWarnings("unchecked")
         List<String> feedback = (List<String>) pythonResponse.get("feedback");
 
         if (user != null) {

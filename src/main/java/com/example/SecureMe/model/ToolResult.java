@@ -34,7 +34,7 @@ public class ToolResult {
     // Automatically set to current date/time when the record is saved
     private LocalDateTime createdAt;
 
-    // @PrePersist runs automatically just before JPA saves this object
+    // runs automatically just before JPA saves this object
     // You never call this yourself — JPA calls it for you
     @PrePersist
     public void prePersist() {
