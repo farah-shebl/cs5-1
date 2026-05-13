@@ -1,6 +1,5 @@
 package com.example.SecureMe.controller;
-
-import com.example.SecureMe.DTO.AdminLoginDTO;
+import com.example.SecureMe.DTO.LoginDTO;
 import com.example.SecureMe.model.Content;
 import com.example.SecureMe.model.User;
 import com.example.SecureMe.repository.ContentRepository;
@@ -14,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -51,13 +51,13 @@ public class AdminController {
 
     @PostMapping("/login")
     public String loginAdmin(
-            @ModelAttribute AdminLoginDTO adminDto,
+            @ModelAttribute LoginDTO loginDTO,
             Model model,
             HttpSession session) {
 
-        User admin = userService.loginAdmin(adminDto);
+        User admin = userService.loginUser(loginDTO);
 
-        if (admin == null) {
+        if (admin == null || !"ADMIN".equals(admin.getRole())) {
             model.addAttribute("error", "Invalid email or password!");
             return "admin/adminlogin";
         }
@@ -145,7 +145,11 @@ public class AdminController {
     @PostMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id, HttpSession session) {
         if (!isAdmin(session)) return "redirect:/admin/login";
+
+        // Delete user's tool results first, then delete the user
+        toolResultRepository.deleteByUserId(id);
         userRepository.deleteById(id);
+
         return "redirect:/admin/users";
     }
 
@@ -217,3 +221,4 @@ public class AdminController {
         return "redirect:/admin/content";
     }
 }
+

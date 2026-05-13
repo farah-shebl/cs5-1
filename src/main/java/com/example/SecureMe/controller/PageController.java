@@ -24,7 +24,6 @@ public class PageController {
     @GetMapping({"/home", "/"})
     public String home(HttpSession session, Model model) {
         User user = (User) session.getAttribute("user");
-        if (user == null) {return "redirect:/login";}
 
         List<Content> featuredTopics = contentService.getFeaturedContent();
         model.addAttribute("featuredTopics", featuredTopics);//hena bb3tha l-->${featuredTopics}
@@ -43,7 +42,6 @@ public class PageController {
             @RequestParam(required = false) String category, HttpSession session, Model model) {
 
         User user = (User) session.getAttribute("user");
-        if (user == null) {return "redirect:/login";}
 
         // law fe category filter mtfa3al → hat articles bta3et el category deh bas
         // law mafesh filter → hat kol el articles
@@ -70,10 +68,9 @@ public class PageController {
     public String awarenessDetail(
             @PathVariable Long id, HttpSession session, Model model) {
        User user = (User) session.getAttribute("user");
-       if (user == null) {return "redirect:/login";}
+
 
         Content topic = contentService.getContentById(id);
-
         if (topic == null) {return "redirect:/awareness";}
 
         List<Content> relatedTopics = contentService

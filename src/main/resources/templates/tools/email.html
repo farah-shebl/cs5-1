@@ -69,8 +69,8 @@
 
                 <div class="mt-3 text-center">
                     <small class="text-muted">
-                        Learn about <a th:href="@{/awareness/phishing}">Phishing</a>
-                        and <a th:href="@{/awareness/social-engineering}">Social Engineering</a>
+                        Learn about <a href="http://localhost:8080/awareness/3">Phishing</a>
+                        and <a href="http://localhost:8080/awareness/4">Social Engineering</a>
                     </small>
                 </div>
             </div>
@@ -87,12 +87,10 @@
                     <div class="card-body p-4">
 
                         <!-- Risk summary -->
-                        <div th:class="'alert border-0 ' +
-                        (${result.level == 'LOW'} ? 'alert-info' :
-                         ${result.level == 'MEDIUM'} ? 'alert-warning' : 'alert-danger')">
-                            <i th:class="'bi me-2 ' +
-                            (${result.level == 'LOW'} ? 'bi-info-circle-fill' :
-                             ${result.level == 'MEDIUM'} ? 'bi-exclamation-circle-fill' : 'bi-x-circle-fill')"></i>
+                        <div th:with="alertClass=(${result.level == 'LOW'} ? 'alert-info' : (${result.level == 'MEDIUM'} ? 'alert-warning' : 'alert-danger')),
+                                      iconClass=(${result.level == 'LOW'} ? 'bi-info-circle-fill' : (${result.level == 'MEDIUM'} ? 'bi-exclamation-circle-fill' : 'bi-x-circle-fill'))"
+                             th:class="'alert border-0 ' + ${alertClass}">
+                            <i th:class="'bi me-2 ' + ${iconClass}"></i>
                             <strong>Risk Level: </strong>
                             <span th:text="${result.level}">MEDIUM</span>
                         </div>

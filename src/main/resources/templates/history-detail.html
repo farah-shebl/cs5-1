@@ -48,11 +48,7 @@
                             <dd class="col-sm-9"
                                 th:text="${#temporals.format(entry.createdAt, 'dd MMM yyyy, HH:mm')}">—</dd>
 
-                            <dt class="col-sm-3 text-muted">Raw Result</dt>
-                            <dd class="col-sm-9">
-                                <pre class="bg-light p-3 rounded small" style="white-space:pre-wrap;word-break:break-all;"
-                                     th:text="${entry.result}">—</pre>
-                            </dd>
+
                         </dl>
                     </div>
                     <div class="card-footer bg-transparent">

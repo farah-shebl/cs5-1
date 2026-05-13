@@ -6,8 +6,8 @@
   'use strict';
 
   /* ── Elements ── */
-  const input     = document.getElementById('passwordInput');
-  const toggleBtn = document.getElementById('togglePwd');
+  const input      = document.getElementById('passwordInput');
+  const toggleBtn  = document.getElementById('togglePwd');
   const toggleIcon = document.getElementById('togglePwdIcon');
   const strengthBar   = document.getElementById('liveStrengthBar');
   const strengthLabel = document.getElementById('liveStrengthLabel');
@@ -45,33 +45,29 @@
     const passed = Object.values(checks).filter(Boolean).length;
     let score = 0;
 
-    // Base score from length
     if (pwd.length >= 8)  score += 20;
     if (pwd.length >= 12) score += 10;
     if (pwd.length >= 16) score += 10;
 
-    // Criteria bonus
     if (checks.upper)  score += 15;
     if (checks.lower)  score += 15;
     if (checks.number) score += 15;
     if (checks.symbol) score += 15;
 
-    // Variety bonus
     if (passed >= 4) score = Math.min(score + 10, 100);
     if (passed === 5 && pwd.length >= 12) score = Math.min(score + 5, 100);
 
-    // Determine label
     let label, color, barWidth;
     if (pwd.length === 0) {
       label = ''; color = ''; barWidth = 0;
     } else if (score < 40) {
-      label = 'Weak';      color = '#dc3545'; barWidth = Math.max(score, 15);
+      label = 'Weak';   color = '#dc3545'; barWidth = Math.max(score, 15);
     } else if (score < 70) {
-      label = 'Fair';      color = '#fd7e14'; barWidth = score;
+      label = 'Fair';   color = '#fd7e14'; barWidth = score;
     } else if (score < 85) {
-      label = 'Good';      color = '#ffc107'; barWidth = score;
+      label = 'Good';   color = '#ffc107'; barWidth = score;
     } else {
-      label = 'Strong';    color = '#20c997'; barWidth = score;
+      label = 'Strong'; color = '#20c997'; barWidth = score;
     }
 
     return { checks, score, label, color, barWidth };
@@ -81,10 +77,8 @@
   function updateUI(pwd) {
     const { checks, label, color, barWidth } = evalStrength(pwd);
 
-    // Length display
     if (lengthDisplay) lengthDisplay.textContent = pwd.length;
 
-    // Strength bar
     if (strengthBar) {
       strengthBar.style.width = barWidth + '%';
       strengthBar.style.background = color
@@ -92,13 +86,11 @@
         : 'transparent';
     }
 
-    // Strength label
     if (strengthLabel) {
       strengthLabel.textContent = label;
       strengthLabel.style.color = color || 'var(--text-muted)';
     }
 
-    // Criteria items
     Object.entries(checks).forEach(([key, met]) => {
       const el = CRIT[key];
       if (!el) return;
@@ -116,7 +108,35 @@
   /* ── Live input ── */
   input.addEventListener('input', () => updateUI(input.value));
 
-  /* ── Init with existing value (after POST redirect) ── */
+  /* ── Init with existing value (after POST) ── */
   if (input.value) updateUI(input.value);
+
+  /* ── FIX 1: Submit spinner — password tool had NO loading feedback at all.
+        User clicked Analyze and nothing happened visually while waiting for
+        Java → Python round-trip. Now shows a spinner + disables button. ── */
+  const form = document.getElementById('passwordForm');
+  if (form) {
+    form.addEventListener('submit', () => {
+      const btn = form.querySelector('[type="submit"]');
+      if (btn) {
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+        btn.disabled = true;
+      }
+    });
+  }
+
+  /* ── FIX 2: Re-enable button on browser back/forward cache restore.
+        Without this, if the user presses the browser Back button after
+        submitting, the button stays permanently disabled (bfcache restores
+        the DOM snapshot including disabled=true). ── */
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      const btn = form && form.querySelector('[type="submit"]');
+      if (btn) {
+        btn.innerHTML = '<i class="bi bi-search me-2"></i>Analyze Password';
+        btn.disabled = false;
+      }
+    }
+  });
 
 })();

@@ -31,11 +31,26 @@
   }
 
   // Restore state on load
-  const savedCollapsed = localStorage.getItem(SIDEBAR_KEY) === '1';
+  // BUG FIX: localStorage returns null on first visit → null === '1' is false
+  // so savedCollapsed was false (correct), BUT applySidebarState(false) was still
+  // called which wrote '0' to localStorage AND set inline styles — causing a
+  // flash/race on load. Now: only apply a saved state if one actually exists.
+  // On desktop with no saved state → sidebar stays visible (CSS default).
+  // On mobile → always start collapsed.
+  const saved = localStorage.getItem(SIDEBAR_KEY);
+
+  // BUG FIX: also clear any stale '1' (collapsed) saved from a previous
+  // buggy session so the sidebar isn't permanently hidden on desktop.
+  if (window.innerWidth >= 992 && saved === '1') {
+    localStorage.removeItem(SIDEBAR_KEY);
+  }
+
   if (window.innerWidth >= 992) {
-    applySidebarState(savedCollapsed);
+    if (saved !== null && saved !== '1') {
+      applySidebarState(false);
+    }
+    // No saved state or was collapsed → leave CSS default (sidebar visible)
   } else {
-    // Mobile: always start collapsed
     applySidebarState(true);
   }
 
